@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submerged — the physics of the deep</title>
+<meta name="description" content="An animated field guide to the physics that lets a submarine work underwater: buoyancy, pressure, drag, sonar and lift.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04101c; --bg-deep:#020a13;
+  --ink:#e8f3f8; --muted:#93abc0; --faint:#5f7889;
+  --line:rgba(136,180,204,.16);
+  --accent:#5ce6c8; --accent-dim:rgba(92,230,200,.12); --accent-line:rgba(92,230,200,.3);
+  --amber:#ffb454; --red:#ff7a6b;
+  --panel:#06182a; --panel2:#082036;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg-deep);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:#032018}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:60px;background:rgba(2,10,19,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:var(--ink)}
+.wordmark .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);align-self:center}
+.wordmark .name{font:600 13px var(--mono);letter-spacing:.2em}
+.wordmark .tag{font:400 11px var(--mono);letter-spacing:.08em;color:var(--faint)}
+nav{display:flex;gap:4px}
+nav a{font:600 11px var(--mono);letter-spacing:.1em;color:var(--faint);text-decoration:none;padding:8px 10px;border-radius:7px;min-height:36px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{color:var(--accent);background:var(--accent-dim);outline:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--bg)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7vw;pointer-events:none}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
+.eyebrow .sep{color:var(--faint);margin:0 10px}
+.hero h1{font-size:clamp(46px,7.6vw,104px);line-height:1.0;letter-spacing:-.025em;font-weight:600;margin:20px 0 22px;max-width:12ch}
+.lede{font-size:clamp(16px,1.55vw,19px);color:var(--muted);max-width:54ch}
+.lede b{color:var(--ink);font-weight:600}
+.scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:600 10px var(--mono);letter-spacing:.3em;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollcue .tick{width:1px;height:44px;background:linear-gradient(180deg,var(--accent),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleY(.35);opacity:.4;transform-origin:top}50%{transform:scaleY(1);opacity:1;transform-origin:top}}
+
+/* ---------- chapters ---------- */
+.chapter{position:relative;border-top:1px solid var(--line);padding:104px 6vw;background:
+  radial-gradient(1200px 500px at 85% -10%, rgba(20,60,90,.25), transparent 60%), var(--bg-deep)}
+.chapter .grid{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:60px;align-items:center}
+.chapter.flip .grid .copy{order:2}
+.copy .num{font:600 12px var(--mono);letter-spacing:.3em;color:var(--faint)}
+.copy h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.015em;font-weight:600;margin:14px 0 16px}
+.copy p{color:var(--muted);max-width:58ch;font-size:15.5px}
+.copy p + p{margin-top:12px}
+.copy p b{color:var(--ink);font-weight:600}
+.formula{font:500 15px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-line);border-radius:10px;padding:10px 16px;display:inline-block;margin-top:22px}
+.formula small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;font-family:var(--mono)}
+
+/* ---------- scene (canvas panel) ---------- */
+.scene{position:relative;height:480px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.readout{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:2}
+.readout .chip{background:rgba(3,13,22,.85);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.readout .chip b{color:var(--ink);font-weight:600}
+.readout .chip.hot{border-color:var(--accent-line)}
+.readout .chip.hot b{color:var(--accent)}
+.readout .chip.warn b{color:var(--red)}
+.readout .chip em{font-style:normal;color:var(--faint);margin-right:6px}
+.controls{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:14px;background:rgba(3,13,22,.88);border:1px solid var(--line);border-radius:11px;padding:12px 16px}
+.controls label{font:600 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.controls output{font:600 13px var(--mono);color:var(--accent);min-width:58px;text-align:right}
+input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(136,180,204,.28);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #04141f;box-shadow:0 0 0 1px var(--accent-line);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid #04141f;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.btn{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#03231b;background:var(--accent);border:0;border-radius:8px;padding:0 18px;height:42px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:84px 6vw 60px;background:var(--bg-deep)}
+.foot-inner{max-width:1140px;margin:0 auto}
+.foot-inner .eyebrow{margin-bottom:18px}
+.foot-inner h2{font-size:clamp(26px,3vw,38px);font-weight:600;letter-spacing:-.01em;margin-bottom:30px}
+.eq-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.eq{background:#050f1a;padding:24px 20px}
+.eq small{display:block;font:600 9.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.eq code{font:500 14.5px var(--mono);color:var(--accent);word-break:break-word}
+.foot-note{margin-top:26px;font:400 12px var(--mono);color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .chapter{padding:76px 5vw}
+  .chapter .grid{grid-template-columns:1fr;gap:30px}
+  .chapter .grid .copy{order:0}
+  .scene{height:380px}
+  nav .tag-nav{display:none}
+  header{padding:0 18px}
+  .eq-grid{grid-template-columns:repeat(2,1fr)}
+  .eq:last-child{grid-column:1/-1}
+  .readout .chip{font-size:11px;padding:5px 9px}
+}
+@media (max-width:420px){
+  .scene{height:340px}
+  .controls{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .scrollcue .tick{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="#top"><span class="dot"></span><span class="name">SUBMERGED</span><span class="tag">the physics of the deep</span></a>
+  <nav aria-label="Chapters">
+    <a class="tag-nav" href="#buoyancy">01</a><a class="tag-nav" href="#pressure">02</a><a class="tag-nav" href="#propulsion">03</a><a class="tag-nav" href="#sonar">04</a><a class="tag-nav" href="#trim">05</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="c-hero" aria-label="Animated deep sea: a submarine glides through a water column while light shafts fade with depth"></canvas>
+  <div class="copy">
+    <p class="eyebrow">Field guide<span class="sep">/</span>Submersible craft</p>
+    <h1>The physics of the deep</h1>
+    <p class="lede">A submarine doesn't fly through water — it trades forces with it.
+      <b>Buoyancy</b> to hover, <b>pressure</b> to survive, <b>drag</b> to fight,
+      <b>sound</b> to see, and <b>lift</b> to steer. Five laws, animated.</p>
+  </div>
+  <div class="scrollcue" aria-hidden="true"><span>SCROLL</span><span class="tick"></span></div>
+</section>
+<!-- ============ 01 · BUOYANCY ============ -->
+<section class="chapter" id="buoyancy">
+  <div class="grid">
+    <div class="copy">
+      <p class="num">01 · BUOYANCY</p>
+      <h2>It sinks by choice</h2>
+      <p>Everything underwater obeys <b>Archimedes</b>: the sea pushes up on the boat with a force equal to the weight of the water it displaces, <b>F<sub>B</sub> = ρ<sub>w</sub>·g·V</b>. The hull is rigid, so V barely changes — to dive, the boat changes its own <b>weight</b> instead.</p>
+      <p><b>Ballast tanks</b> run the length of the deck. Flood them with seawater and the boat gains mass; blow compressed air through and the water is ejected. Three regimes: <b>positive</b> (buoyancy wins — the boat climbs), <b>neutral</b> (balanced — it holds depth with engines off), and <b>negative</b> (weight wins — it sinks). No propeller is needed to hover. Just the right weight.</p>
+      <span class="formula"><small>Archimedes' principle</small>F<sub>B</sub> = ρ<sub>w</sub> · g · V</span>
+    </div>
+    <div class="scene" id="scene-buoyancy">
+      <canvas aria-label="Animated ballast demo: the submarine rises, holds, or sinks as the ballast fill slider changes its weight"></canvas>
+      <div class="readout" aria-live="off">
+        <span class="chip hot"><em>F<sub>B</sub></em><b id="b-fb">—</b></span>
+        <span class="chip"><em>W</em><b id="b-w">—</b></span>
+        <span class="chip"><em>net</em><b id="b-net">—</b></span>
+        <span class="chip" id="b-status"><b>—</b></span>
+      </div>
+      <div class="controls">
+        <label for="b-fill">Ballast fill</label>
+        <input type="range" id="b-fill" min="0" max="100" value="50" step="1" aria-label="Ballast tank fill percentage">
+        <output id="b-out">50%</output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · PRESSURE ============ -->
+<section class="chapter flip" id="pressure">
+  <div class="grid">
+    <div class="copy">
+      <p class="num">02 · HYDROSTATIC PRESSURE</p>
+      <h2>The water column is heavy</h2>
+      <p>Every 10 m of seawater adds one atmosphere: <b>P = P<sub>0</sub> + ρgh</b>. At 100 m the hull feels about <b>11 bar in every direction at once</b> — roughly a tonne pressing on each square metre.</p>
+      <p>Because pressure pushes equally on opposite walls, it never shoves the boat around — it tries to <b>crush</b> it. Pressure hulls are therefore spherical or cylindrical: those shapes carry hydrostatic load with no bending stress. Below the <b>crush depth</b> no amount of ballast or speed helps; the structure itself fails, and it fails fast.</p>
+      <span class="formula"><small>Hydrostatic pressure</small>P = P<sub>0</sub> + ρ · g · h</span>
+    </div>
+    <div class="scene" id="scene-pressure">
+      <canvas aria-label="Animated pressure demo: the submarine descends and pressure arrows grow with depth"></canvas>
+      <div class="readout" aria-live="off">
+        <span class="chip"><em>depth</em><b id="p-h">—</b></span>
+        <span class="chip hot"><em>P</em><b id="p-bar">—</b></span>
+        <span class="chip"><em>≈</em><b id="p-atm">—</b></span>
+        <span class="chip"><em>hull load</em><b id="p-load">—</b></span>
+      </div>
+      <div class="controls">
+        <label for="p-depth">Depth</label>
+        <input type="range" id="p-depth" min="0" max="400" value="150" step="5" aria-label="Submarine depth in metres">
+        <output id="p-out">150 m</output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 · PROPULSION & DRAG ============ -->
+<section class="chapter" id="propulsion">
+  <div class="grid">
+    <div class="copy">
+      <p class="num">03 · PROPULSION &amp; DRAG</p>
+      <h2>Slipping through water 800× denser than air</h2>
+      <p>Water is about <b>800× denser than air</b>, so drag is brutal and grows with the <b>square of speed</b>: double the speed, four times the drag. Shaft power follows as P = F<sub>D</sub>·v. To stay quiet, boats run blades long and slow.</p>
+      <p>Push too fast and the pressure on the blade tips drops <b>below the vapour pressure of water</b>. The water flashes into vapour — <b>cavitation</b> — and the bubbles collapse against the metal a moment later, making exactly the noise a quiet boat wants to avoid and slowly pitting the blades.</p>
+      <span class="formula"><small>Quadratic drag</small>F<sub>D</sub> = ½ · ρ · C<sub>D</sub>A · v²</span>
+    </div>
+    <div class="scene" id="scene-propulsion">
+      <canvas aria-label="Animated propulsion demo: the propeller spins and the wake intensifies with speed, cavitation bubbles appear at high speed"></canvas>
+      <div class="readout" aria-live="off">
+        <span class="chip"><em>v</em><b id="s-v">—</b></span>
+        <span class="chip hot"><em>F<sub>D</sub></em><b id="s-fd">—</b></span>
+        <span class="chip"><em>P</em><b id="s-pw">—</b></span>
+        <span class="chip" id="s-cav"><b>—</b></span>
+      </div>
+      <div class="controls">
+        <label for="s-speed">Speed</label>
+        <input type="range" id="s-speed" min="0" max="25" value="12" step="1" aria-label="Submarine speed in knots">
+        <output id="s-out">12 kn</output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 · SONAR ============ -->
+<section class="chapter flip" id="sonar">
+  <div class="grid">
+    <div class="copy">
+      <p class="num">04 · SONAR</p>
+      <h2>Light fails here — sound doesn't</h2>
+      <p>Below a few metres, light is useless; sound carries for tens of kilometres. It runs about <b>1500 m/s in seawater</b> — 4.4× faster than in air — because water is much stiffer. Active sonar fires a short pulse and times the echo: <b>d = c·Δt / 2</b>. A ping that returns after 0.5 s is a contact 375 m away.</p>
+      <p>Passive sonar simply listens: every propeller, screw and hull carries its own acoustic signature, and deep water acts as a <b>waveguide</b> — a quiet boat can be heard, or can hear, across an entire ocean basin.</p>
+      <span class="formula"><small>Echo ranging</small>d = c · Δt / 2</span>
+    </div>
+    <div class="scene" id="scene-sonar">
+      <canvas aria-label="Animated sonar demo: pings expand from the submarine, reflect off the seabed rock and a fish, and return as echoes"></canvas>
+      <div class="readout" aria-live="off">
+        <span class="chip"><em>c</em><b>1500 m/s</b></span>
+        <span class="chip hot"><em>nearest echo</em><b id="n-d">—</b></span>
+        <span class="chip"><em>round trip</em><b id="n-t">—</b></span>
+      </div>
+      <div class="controls">
+        <button class="btn" id="n-ping" type="button">Fire ping</button>
+        <output id="n-out" style="min-width:0;color:var(--faint);text-align:left">auto-ping every 3.4 s</output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 · TRIM ============ -->
+<section class="chapter" id="trim">
+  <div class="grid">
+    <div class="copy">
+      <p class="num">05 · TRIM &amp; CONTROL</p>
+      <h2>Steering is a small lift</h2>
+      <p>Underwater, the boat steers with <b>diving planes</b> — hydrofoils set into the bow and stern. Angled into the flow, they generate lift like a wing: <b>L = ½ρv²S·C<sub>L</sub>(α)</b>. Lift on the bow planes pitches the nose down and the boat dives; flip the angle and it climbs.</p>
+      <p>Lift depends on <b>v²</b>, so a boat that loses speed loses its controls. In the deep, with the propeller stopped, the only authority left is water in the ballast tanks — which is why a submarine's first reflex in an emergency is to flood or blow, never to push the stick.</p>
+      <span class="formula"><small>Hydrofoil lift</small>L = ½ · ρ · v² · S · C<sub>L</sub>(α)</span>
+    </div>
+    <div class="scene" id="scene-trim">
+      <canvas aria-label="Animated trim demo: the submarine pitches with the bow plane angle and dives or climbs"></canvas>
+      <div class="readout" aria-live="off">
+        <span class="chip"><em>α</em><b id="t-a">—</b></span>
+        <span class="chip hot"><em>L</em><b id="t-l">—</b></span>
+        <span class="chip"><em>pitch</em><b id="t-p">—</b></span>
+        <span class="chip"><em>depth</em><b id="t-h">—</b></span>
+      </div>
+      <div class="controls">
+        <label for="t-angle">Bow plane α</label>
+        <input type="range" id="t-angle" min="-15" max="15" value="8" step="1" aria-label="Bow diving plane angle in degrees">
+        <output id="t-out">0°</output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <p class="eyebrow">Reference card</p>
+    <h2>The whole craft, five equations</h2>
+    <div class="eq-grid">
+      <div class="eq"><small>Buoyancy</small><code>F<sub>B</sub> = ρ<sub>w</sub> · g · V</code></div>
+      <div class="eq"><small>Pressure</small><code>P = P₀ + ρ · g · h</code></div>
+      <div class="eq"><small>Drag</small><code>F<sub>D</sub> = ½ ρ C<sub>D</sub> A v²</code></div>
+      <div class="eq"><small>Echo</small><code>d = c · Δt / 2</code></div>
+      <div class="eq"><small>Lift</small><code>L = ½ ρ v² S C<sub>L</sub>(α)</code></div>
+    </div>
+    <p class="foot-note">
+      <span>Seawater: ρ ≈ 1025 kg/m³ · g = 9.81 m/s² · c ≈ 1500 m/s · P₀ = 1.013 bar</span>
+      <span>SUBMERGED · a single-file animated field guide</span>
+    </p>
+  </div>
+</footer>
+<script>
+/* ================= shared: scene manager + drawing helpers ================= */
+(function(){
+  'use strict';
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RHO = 1025, G = 9.81, C_SOUND = 1500;
+  const fmt = (n,d)=>{ d = (d===undefined)?1:d; return n.toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d}); };
+  const fmtInt = n=>Math.round(n).toLocaleString('en-US');
+
+  const PAL = {
+    hullTop:'#33586f', hullBot:'#1c3a50', sail:'#2b4d66',
+    tankWall:'#41698a', water:'rgba(120,200,255,.5)',
+    porthole:'#0d2030', glass:'#9fd8ff', accent:'#5ce6c8', amber:'#ffb454',
+    rock:'#1b2f3f', rockTop:'#25405a'
+  };
+
+  function rr(ctx,x,y,w,h,r){
+    r = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  /* Side-view submarine, bow to the right. (x,y) = hull centre. s = scale (1 => 240px hull). */
+  function drawSub(ctx,x,y,s,o){
+    o = o||{};
+    const L = 240*s, H = 56*s;
+    const pitch = o.pitch||0;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(pitch);
+
+    /* --- stern: rudder + propeller --- */
+    const px = -L/2 - 4*s;
+    ctx.fillStyle = '#16303f';
+    ctx.beginPath(); ctx.moveTo(px+6*s, -8*s); ctx.lineTo(px-6*s, -14*s); ctx.lineTo(px-6*s, 14*s); ctx.lineTo(px+6*s, 8*s); ctx.closePath(); ctx.fill();
+    const propA = o.prop||0;
+    ctx.save(); ctx.translate(px,0);
+    /* motion-blur disc first: a still frame must read as a spinning prop, not a star */
+    ctx.fillStyle = '#0d2130';
+    ctx.beginPath(); ctx.arc(0,0,17*s,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,200,230,.18)'; ctx.lineWidth = 1.5*s;
+    ctx.beginPath(); ctx.arc(0,0,17*s,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = .12;
+    for(let i=0;i<2;i++){
+      const a = propA + i*Math.PI;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillStyle = '#0f2836';
+      ctx.beginPath();
+      ctx.ellipse(0,0, 16*s, 5*s, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#315a77';
+    ctx.beginPath(); ctx.arc(0,0,4.5*s,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    /* --- hull --- */
+    const g = ctx.createLinearGradient(0,-H/2,0,H/2);
+    g.addColorStop(0,PAL.hullTop); g.addColorStop(.55,'#24465e'); g.addColorStop(1,PAL.hullBot);
+    rr(ctx,-L/2+2*s,-H/2,L-4*s,H, H/2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(160,210,235,.22)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    /* --- sail (conning tower) --- */
+    const sw = L*.16, sx = -L*.06;
+    rr(ctx, sx, -H/2 - H*.5, sw, H*.55, 7*s);
+    ctx.fillStyle = PAL.sail; ctx.fill();
+    ctx.strokeStyle = 'rgba(160,210,235,.2)'; ctx.stroke();
+    ctx.strokeStyle = '#274b63'; ctx.lineWidth = 2.4*s;
+    ctx.beginPath(); ctx.moveTo(sx+sw*.3, -H/2 - H*.5); ctx.lineTo(sx+sw*.3, -H/2 - H*.78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx+sw*.7, -H/2 - H*.5); ctx.lineTo(sx+sw*.7, -H/2 - H*.62); ctx.stroke();
+
+    /* --- ballast tank (deck band, water fill) --- */
+    const bw = L*.6, bh = H*.24, bx = -L*.14, by = -H/2 + 3*s;
+    rr(ctx, bx, by, bw, bh, 4*s);
+    ctx.fillStyle = 'rgba(8,20,32,.85)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(160,210,235,.3)'; ctx.lineWidth = 1; ctx.stroke();
+    const f = (o.ballast===undefined)?0.5:o.ballast;
+    if(f>0.01){
+      const wh = bh*.86*f;
+      ctx.save();
+      rr(ctx, bx, by, bw, bh, 4*s); ctx.clip();
+      ctx.fillStyle = PAL.water;
+      const wl = by + bh*.9 - wh;
+      ctx.fillRect(bx, wl, bw, wh + 2);
+      ctx.fillStyle = 'rgba(210,240,255,.5)';
+      ctx.fillRect(bx, wl, bw, 1.5);
+      ctx.restore();
+    }
+
+    /* --- bow diving plane (shows angle in trim demo) --- */
+    const pa = (o.plane===undefined)?0:o.plane;
+    ctx.save();
+    ctx.translate(L*.38, H*.52);
+    ctx.rotate(pa);
+    ctx.fillStyle = '#3a6484';
+    rr(ctx, -L*.065, -4*s, L*.13, 8*s, 3*s); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,225,245,.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+
+    /* --- portholes --- */
+    ctx.fillStyle = PAL.porthole;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();
+      ctx.arc(L*.10 + i*L*.07, 2*s, 4.2*s, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Vertical water gradient for a scene of depth h (metres visual) — from surface tint to abyss */
+  function waterBg(ctx,w,h, surfaceY, tint){
+    const g = ctx.createLinearGradient(0, surfaceY||0, 0, h);
+    if(tint){ g.addColorStop(0, tint); }
+    else { g.addColorStop(0,'#0b3a58'); g.addColorStop(.4,'#062338'); g.addColorStop(1,'#03101f'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,w,h);
+  }
+
+  function surfaceLine(ctx,w,y, t, amp){
+    amp = amp===undefined?3:amp;
+    ctx.strokeStyle = 'rgba(190,230,255,.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for(let x=0;x<=w;x+=8){
+      const yy = y + Math.sin(x*.02 + t*1.6)*amp + Math.sin(x*.043 - t*1.1)*amp*.5;
+      x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);
+    }
+    ctx.stroke();
+  }
+
+  function lightShafts(ctx,w,h,t,alpha){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(let i=0;i<4;i++){
+      const bx = (i*0.27 + 0.1)*w + Math.sin(t*.25 + i*1.7)*w*.04;
+      const a = alpha * (0.5 + 0.5*Math.sin(t*.4 + i*2.1));
+      const g = ctx.createLinearGradient(0,0,0,h*.9);
+      g.addColorStop(0, 'rgba(140,220,255,'+(a*.28)+')');
+      g.addColorStop(1, 'rgba(140,220,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(bx - 14, 0); ctx.lineTo(bx + 60, 0);
+      ctx.lineTo(bx + 150, h*.95); ctx.lineTo(bx + 30, h*.95);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function seabed(ctx,w,h,y, t){
+    const g = ctx.createLinearGradient(0,y,0,h);
+    g.addColorStop(0, PAL.rockTop); g.addColorStop(1, '#101f2c');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0,h); ctx.lineTo(0,y);
+    for(let x=0;x<=w;x+=24){
+      ctx.lineTo(x, y + Math.sin(x*.05)*4 + Math.sin(x*.013)*6);
+    }
+    ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
+  }
+
+  /* motes (drifting particulate) + bubbles helpers */
+  function makeMotes(n){
+    const a=[]; for(let i=0;i<n;i++) a.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,sp:.2+Math.random()*.8,ph:Math.random()*7});
+    return a;
+  }
+  function drawMotes(ctx,a,w,h,t){
+    ctx.fillStyle = 'rgba(180,220,245,.28)';
+    for(const m of a){
+      const x = ((m.x + t*.006*m.sp)%1)*w;
+      const y = ((m.y + Math.sin(t*.3+m.ph)*.01)%1)*h;
+      ctx.beginPath(); ctx.arc(x,y,m.r,0,Math.PI*2); ctx.fill();
+    }
+  }
+  function spawnBubble(b,x,y,r){ b.push({x,y,r:r||(.8+Math.random()*2.2),t:0,drift:Math.random()*7}); }
+  function drawBubbles(ctx,b,dt){
+    for(let i=b.length-1;i>=0;i--){
+      const p=b[i]; p.t+=dt; p.y -= (26+p.r*10)*dt; p.x += Math.sin(p.t*5+p.drift)*12*dt;
+      if(p.y < -6){ b.splice(i,1); continue; }
+      ctx.strokeStyle = 'rgba(200,235,255,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.stroke();
+    }
+  }
+
+  function arrow(ctx,x1,y1,x2,y2,color,width){
+    const a = Math.atan2(y2-y1,x2-x1);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width||3;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const hl = 9 + (width||3)*1.6;
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2 - hl*Math.cos(a-.42), y2 - hl*Math.sin(a-.42));
+    ctx.lineTo(x2 - hl*Math.cos(a+.42), y2 - hl*Math.sin(a+.42));
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* scene lifecycle: rAF only while visible; static frame for reduced motion.
+     Section scripts do: const st = S.makeScene(id); st.draw=...; st.update=...; st.start(); */
+  function makeScene(id){
+    const root = document.getElementById(id);
+    const canvas = root.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const st = {t:0,w:0,h:0,dpr:1,visible:false,looping:false,raf:0,last:0,REDUCED:REDUCED};
+    function render(){
+      ctx.setTransform(st.dpr,0,0,st.dpr,0,0);
+      ctx.clearRect(0,0,st.w,st.h);
+      if(st.draw) st.draw(st.t, 0, ctx, st.w, st.h, st);
+    }
+    function size(){
+      const r = root.getBoundingClientRect();
+      st.dpr = Math.min(2, window.devicePixelRatio||1);
+      st.w = Math.max(240, r.width); st.h = Math.max(240, r.height);
+      canvas.width = Math.round(st.w*st.dpr); canvas.height = Math.round(st.h*st.dpr);
+      if(!st.looping) render();
+    }
+    function frame(ts){
+      if(!st.visible){ st.looping=false; return; }
+      const dt = Math.min(.05, (ts - st.last)/1000 || .016);
+      st.last = ts; st.t += dt;
+      if(st.update) st.update(dt, st.t);
+      render();
+      st.raf = requestAnimationFrame(frame);
+    }
+    st.render = render;
+    st.rerender = ()=>{ if(!st.looping) render(); };
+    root.__st = st; // debug/test handle (step the sim deterministically)
+    st.start = ()=>{ if(REDUCED) return; if(!st.looping){ st.looping=true; st.last=performance.now(); st.raf=requestAnimationFrame(frame); } };
+    /* run the sim forward to settle physics, then paint one static frame (reduced motion) */
+    st.settle = ()=>{ st.t=2; for(let i=0;i<400 && st.update;i++) st.update(1/60, st.t+=1/60); render(); };
+    st.step = (n)=>{ for(let i=0;i<n;i++) st.update && st.update(1/60, st.t+=1/60); render(); };
+    new ResizeObserver(size).observe(root);
+    size();
+    const io = new IntersectionObserver(es=>{
+      const v = es[0].isIntersecting;
+      if(v === st.visible) return;
+      st.visible = v;
+      if(v && !REDUCED) st.start();
+      else if(!v){ st.looping=false; cancelAnimationFrame(st.raf); }
+    },{threshold:.12});
+    io.observe(root);
+    return st;
+  }
+
+  /* shared slider wiring: on input -> set state, refresh readouts, rerender if static */
+  function wireSlider(input, onChange){
+    input.addEventListener('input', ()=>{ onChange(parseFloat(input.value), input); });
+    onChange(parseFloat(input.value), input);
+  }
+
+  window.SUB = {REDUCED, RHO, G, C_SOUND, fmt, fmtInt, PAL, rr, drawSub, waterBg, surfaceLine, lightShafts, seabed, makeMotes, drawMotes, spawnBubble, drawBubbles, arrow, makeScene, wireSlider};
+})();
+</script>
+<script>
+/* ================= hero scene ================= */
+(function(){
+  const S = window.SUB;
+  const motes = S.makeMotes(46);
+  const bubbles = [];
+  let bubbleTimer = 0, prop = 0;
+  let subX = -1; // resolved to on-screen position after first sizing
+
+  const st = S.makeScene('top');
+  st.draw = function(t, dt, ctx, w, h){
+    S.waterBg(ctx, w, h);
+    S.lightShafts(ctx, w, h, t, .8);
+    const sy = h*.16;
+    const glow = ctx.createRadialGradient(w*.75, sy, 0, w*.75, sy, h*.5);
+    glow.addColorStop(0,'rgba(255,236,190,.15)'); glow.addColorStop(1,'rgba(255,236,190,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0,0,w,h);
+    S.surfaceLine(ctx, w, sy, t, 3.5);
+    S.drawMotes(ctx, motes, w, h, t);
+
+    const speed = Math.min(70, Math.max(26, w*.05));
+    const narrow = w < 720; // narrow screens: swim below the title block, smaller hull
+    const y0 = narrow ? h*.85 : h*.78; // keep the sub below the copy block at every width
+    if(subX < 0) subX = w*.42;
+    if(S.REDUCED){ subX = w*.62; prop = 1.2; }
+    else {
+      subX += speed*dt;
+      if(subX > w + 150) subX = narrow ? w*.35 : -340; // on narrow, re-enter on-screen instead of waiting off-screen
+      prop += dt * (5 + 3*Math.sin(t*.3));
+      bubbleTimer -= dt;
+      if(bubbleTimer <= 0 && subX > 0 && subX < w){
+        S.spawnBubble(bubbles, subX + 34, y0 - 52, 1+Math.random()*1.8);
+        bubbleTimer = .45 + Math.random()*.7;
+      }
+    }
+    const s = Math.min(narrow ? .62 : 1.15, Math.max(narrow ? .5 : .62, w/1450));
+    const bob = S.REDUCED ? 0 : Math.sin(t*.9)*6;
+    const y = y0 + bob;
+
+    // depth ruler, right edge
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,180,205,.3)'; ctx.fillStyle = 'rgba(140,180,205,.55)';
+    ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+    const rx = w - 26;
+    ctx.beginPath(); ctx.moveTo(rx, sy); ctx.lineTo(rx, h - 14); ctx.stroke();
+    for(let i=1;i<=6;i++){
+      const yy = sy + (h - sy - 24) * i/6;
+      ctx.beginPath(); ctx.moveTo(rx, yy); ctx.lineTo(rx + (i%3===0?10:5), yy); ctx.stroke();
+      if(i%3===0) ctx.fillText(Math.round(i/6*800) + ' m', rx + 14, yy + 3);
+    }
+    ctx.restore();
+
+    S.drawSub(ctx, subX, y, s, {prop, ballast:.5, pitch: S.REDUCED?0:Math.sin(t*.7)*.02});
+    S.drawBubbles(ctx, bubbles, S.REDUCED?0:1/60);
+  };
+
+  st.start();
+  if(S.REDUCED) st.settle();
+})();
+</script>
+<script>
+/* ================= 01 · buoyancy scene ================= */
+(function(){
+  const S = window.SUB;
+  const st = S.makeScene('scene-buoyancy');
+  const FB = S.RHO * S.G * 6000 / 1e6;      // buoyancy, MN (displaced volume 6000 m³)
+  const WHULL = 48;                           // MN
+  const MBALL = 2*(FB - WHULL);               // MN of ballast water → neutral at exactly 50% fill
+  const motes = S.makeMotes(26);
+  const bubbles = [];
+  let f = 0.5, yFrac = 0.55, v = 0, rest = '';
+  const TIME = 8; // time acceleration for the visual column
+
+  const W = ()=> WHULL + f*MBALL;
+  const net = ()=> FB - W();
+
+  function setLabel(txt, hot, warn){
+    const chip = document.getElementById('b-status');
+    const b = chip.querySelector('b');
+    if(b.textContent !== txt) b.textContent = txt;
+    chip.classList.toggle('hot', !!hot);
+    chip.classList.toggle('warn', !!warn);
+  }
+  function refresh(){
+    document.getElementById('b-fb').textContent = S.fmt(FB,1)+' MN';
+    document.getElementById('b-w').textContent = S.fmt(W(),1)+' MN';
+    document.getElementById('b-net').textContent = (net()>0?'+':'') + S.fmt(net(),1)+' MN';
+    document.getElementById('b-out').textContent = Math.round(f*100)+'%';
+  }
+
+  st.update = function(dt){
+    const n = W() - FB;                      // >0 = weight wins (sink)
+    const M = W()/S.G;                       // t
+    let a = (n*1e6)/(M*1e3) * TIME;          // m/s² downward, scaled
+    a -= 1.1*v;                              // linear hydrodynamic damping (1/s)
+    v += a*dt;
+    yFrac += (v/100)*dt;                     // column ≈ 100 m
+    const top = 0.10, bottom = 0.94;
+    rest = '';
+    if(yFrac < top){ yFrac = top; v = 0; rest = 'sur'; }
+    if(yFrac > bottom){ yFrac = bottom; v = 0; rest = 'bot'; }
+    if(Math.abs(v) > 12 && Math.random() < dt*30)
+      S.spawnBubble(bubbles, st.w/2 + (Math.random()-.5)*90, yPix(), 1+Math.random()*1.5);
+
+    if(rest === 'sur') setLabel('SURFACED — hold at deck', false, true);
+    else if(rest === 'bot') setLabel('ON BOTTOM — needs air', false, true);
+    else if(Math.abs(n) < 0.05) setLabel('NEUTRAL — holding depth', true);
+    else if(n > 0) setLabel('NEGATIVE BUOYANCY — diving', false);
+    else setLabel('POSITIVE BUOYANCY — climbing', false);
+  };
+
+  function yPix(){ const surf = 64, floor = st.h-104; return surf + (floor-surf)*((yFrac-0.02)/0.95); }
+
+  st.draw = function(t, dt, ctx, w, h){
+    const surf = 64, floor = h-104;
+    S.waterBg(ctx, w, h, 0, '#0a3049');
+    S.lightShafts(ctx, w, h, t, .35);
+    S.surfaceLine(ctx, w, surf, t, 2.5);
+    S.seabed(ctx, w, h, floor, t);
+    S.drawMotes(ctx, motes, w, h, t);
+
+    // depth ruler (left)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,180,205,.3)'; ctx.fillStyle = 'rgba(140,180,205,.5)';
+    ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+    const rx = 18;
+    ctx.beginPath(); ctx.moveTo(rx, surf); ctx.lineTo(rx, floor); ctx.stroke();
+    for(let i=0;i<=10;i++){
+      const yy = surf + (floor-surf)*i/10;
+      ctx.beginPath(); ctx.moveTo(rx, yy); ctx.lineTo(rx + (i%5===0?9:4), yy); ctx.stroke();
+      if(i%2===0) ctx.fillText((i*10)+' m', rx+13, yy+3);
+    }
+    ctx.restore();
+
+    const x = w/2, y = yPix();
+    const s = Math.min(.85, w/640);
+    S.drawSub(ctx, x, y, s, {ballast:f, prop: S.REDUCED?0.8:t*5});
+
+    // force arrows (clamped to the visible band so labels never hit the HUD)
+    const maxF = 66;
+    const fBL = 30 + 52*(FB/maxF);
+    const wL  = 30 + 52*(W()/maxF);
+    const cA = Math.min(1, Math.abs(net())/12);
+    const fTip = Math.max(y+14-fBL, 74);
+    const wTip = Math.min(y-14+wL, floor-16);
+    S.arrow(ctx, x+70*s, y+14, x+70*s, fTip, 'rgba(92,230,200,'+(.35+.65*cA)+')', 3.5);
+    S.arrow(ctx, x-70*s, y-14, x-70*s, wTip,  'rgba(255,180,84,'+(.45+.55*cA)+')', 3.5);
+    ctx.font = '600 11px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = 'rgba(92,230,200,.9)'; ctx.fillText('F_B', x+70*s+8, fTip+4);
+    ctx.fillStyle = 'rgba(255,180,84,.9)'; ctx.fillText('W',  x-70*s-14, wTip-2);
+
+    S.drawBubbles(ctx, bubbles, S.REDUCED?0:dt||1/60);
+  };
+
+  S.wireSlider(document.getElementById('b-fill'), (val)=>{
+    f = val/100;
+    refresh();
+    if(st.REDUCED){ st.step(260); }
+  });
+  refresh();
+  st.start();
+  if(S.REDUCED) st.settle();
+})();
+</script>
+<script>
+/* ================= 02 · pressure scene ================= */
+(function(){
+  const S = window.SUB;
+  const st = S.makeScene('scene-pressure');
+  const P0 = 101325;
+  const motes = S.makeMotes(22);
+  const bubbles = [];
+  let hTarget = 150, hDisp = 150;
+
+  function refresh(){
+    const P = P0 + S.RHO*S.G*hTarget;            // Pa
+    const bar = P/1e5;
+    document.getElementById('p-h').textContent = Math.round(hTarget)+' m';
+    document.getElementById('p-bar').textContent = S.fmt(bar,1)+' bar';
+    document.getElementById('p-atm').textContent = S.fmt(P/P0,1)+' atm';
+    document.getElementById('p-load').textContent = S.fmtInt(bar*10)+' kN/m²';
+    document.getElementById('p-out').textContent = Math.round(hTarget)+' m';
+  }
+
+  st.update = function(dt){
+    hDisp += (hTarget - hDisp)*Math.min(1, dt*2.6);
+    if(Math.abs(hTarget-hDisp) < .5) hDisp = hTarget;
+    if(Math.random() < dt*4) S.spawnBubble(bubbles, st.w*.42 + (Math.random()-.5)*120, yPix(hDisp)-20, .8+Math.random()*1.4);
+  };
+
+  function yPix(hm){ const surf = 30, floor = st.h-104; return surf + 34 + (floor - surf - 70) * Math.min(1, hm/400); }
+
+  st.draw = function(t, dt, ctx, w, h){
+    const surf = 30, floor = h-104;
+    S.waterBg(ctx, w, h, 0);
+    S.surfaceLine(ctx, w, surf, t, 2.5);
+    S.seabed(ctx, w, h, floor, t);
+    S.drawMotes(ctx, motes, w, h, t);
+
+    // depth ruler (right) with live thumb
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,180,205,.3)'; ctx.fillStyle = 'rgba(140,180,205,.5)';
+    ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'right';
+    const rx = w-18;
+    ctx.beginPath(); ctx.moveTo(rx, surf); ctx.lineTo(rx, floor); ctx.stroke();
+    const ry = surf + (floor-surf)*Math.min(1, hDisp/400);
+    ctx.fillStyle = 'rgba(92,230,200,.16)';
+    ctx.fillRect(rx-5, surf, 5, ry-surf);
+    for(let i=0;i<=8;i++){
+      const yy = surf + (floor-surf)*i/8;
+      ctx.beginPath(); ctx.moveTo(rx, yy); ctx.lineTo(rx - (i%4===0?9:4), yy); ctx.stroke();
+      if(i%4===0) ctx.fillText((i*50)+' m', rx-13, yy+3);
+    }
+    ctx.fillStyle = S.PAL.accent;
+    ctx.beginPath(); ctx.moveTo(rx-2, ry); ctx.lineTo(rx-11, ry-5); ctx.lineTo(rx-11, ry+5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    const x = w*.42, y = yPix(hDisp);
+    const s = Math.min(.85, w/640);
+    const P = P0 + S.RHO*S.G*hDisp;
+    const bar = P/1e5;
+    const p01 = Math.min(1, bar/45);              // 45 bar ≈ 400 m
+    const alen = 14 + 40*p01;
+    const r = Math.round(92 + 160*p01), g = Math.round(230 - 130*p01), b = Math.round(200 - 130*p01);
+    const col = 'rgb('+r+','+g+','+b+')';
+    const aCol = 'rgba('+r+','+g+','+b+',.9)';
+
+    // hull stress glow
+    ctx.save();
+    ctx.shadowColor = aCol; ctx.shadowBlur = 18*p01;
+    S.drawSub(ctx, x, y, s, {ballast:.5, prop: S.REDUCED?0.8:t*4});
+    ctx.restore();
+
+    // pressure arrows all around the hull
+    const L = 240*s, H = 56*s;
+    const dirs = [[0,-1],[0,1],[-1,0],[1,0],[-.707,-.707],[.707,-.707],[-.707,.707],[.707,.707]];
+    for(const d of dirs){
+      const px = x + d[0]*(L/2 + alen + 16);
+      const py = y + d[1]*(H/2 + alen + 16);
+      S.arrow(ctx, px, py, px - d[0]*alen, py - d[1]*alen, aCol, 2.5);
+    }
+
+    S.drawBubbles(ctx, bubbles, S.REDUCED?0:dt||1/60);
+  };
+
+  S.wireSlider(document.getElementById('p-depth'), (val)=>{ hTarget = val; refresh(); if(st.REDUCED){ hDisp = val; st.render(); } });
+  refresh();
+  st.start();
+  if(S.REDUCED) st.settle();
+})();
+</script>
+<script>
+/* ================= 03 · propulsion & drag scene ================= */
+(function(){
+  const S = window.SUB;
+  const st = S.makeScene('scene-propulsion');
+  const CDA = 2.0;          // hull drag area m²
+  const KV = 0.5144;
+  const PVAP = 3170;        // vapour pressure Pa (~4 °C)
+  const TIPH = 1/0.38;      // blade tip speed ≈ boat speed / 0.38
+  const SIGC = 0.5;
+  const motes = S.makeMotes(18);
+  const streaks = [];
+  const wake = [];
+  for(let i=0;i<34;i++) streaks.push({x:Math.random(), y:.15+Math.random()*.8, len:24+Math.random()*70, sp:.5+Math.random()});
+  let vKn = 12, prop = 0;
+
+  function vMs(){ return vKn*KV; }
+  function FD(){ return 0.5*S.RHO*CDA*vMs()*vMs(); }   // N
+  function sigma(){
+    const vt = vMs()*TIPH;
+    if(vt < 1) return 99;
+    return (101325 - PVAP)/(0.5*S.RHO*vt*vt*0.6);
+  }
+  function cav(){ return sigma() < SIGC && vKn > 4; }
+
+  function refresh(){
+    const fd = FD()/1e3, pw = FD()*vMs()/0.9/1e6;
+    document.getElementById('s-v').textContent = S.fmt(vMs(),1)+' m/s';
+    document.getElementById('s-fd').textContent = S.fmt(fd,1)+' kN';
+    document.getElementById('s-pw').textContent = S.fmt(pw,2)+' MW';
+    const chip = document.getElementById('s-cav');
+    const b = chip.querySelector('b');
+    if(cav()){ b.textContent = 'CAVITATION — noisy'; chip.classList.add('warn'); chip.classList.remove('hot'); }
+    else { b.textContent = 'σ '+S.fmt(sigma(),2)+' quiet'; chip.classList.remove('warn'); chip.classList.add('hot'); }
+    document.getElementById('s-out').textContent = Math.round(vKn)+' kn';
+  }
+
+  st.update = function(dt){
+    const v = vMs();
+    prop += dt * (2 + v*1.6);
+    for(const s of streaks){
+      s.x -= (0.06 + v*0.012*s.sp)*dt*(S.REDUCED?0:1);
+      if(s.x < -0.1){ s.x = 1.1; s.y = Math.random(); }
+    }
+    if(!S.REDUCED){
+      if(v > 1.5 && Math.random() < dt*v*2.2)
+        wake.push({x: st.w*.42 - 132, y: st.h*.48 + (Math.random()-.5)*34, r:.8+Math.random()*3, a:1, t:0});
+      for(let i=wake.length-1;i>=0;i--){
+        const p = wake[i]; p.t += dt; p.x -= (70 + v*16)*dt; p.r += dt*4; p.a -= dt*.42;
+        if(p.a <= 0 || p.x < -10) wake.splice(i,1);
+      }
+    }
+  };
+
+  st.draw = function(t, dt, ctx, w, h){
+    S.waterBg(ctx, w, h, 0, '#082a42');
+    const v = vMs();
+    // speed streaks (parallax flow past the hull)
+    ctx.save();
+    for(const s of streaks){
+      const x = s.x*w, y = s.y*h;
+      const ll = s.len*(0.4 + v*0.09);
+      ctx.strokeStyle = 'rgba(170,215,245,'+Math.min(.7, .18 + v*.05)+')';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ll, y); ctx.stroke();
+    }
+    ctx.restore();
+    S.drawMotes(ctx, motes, w, h, t);
+    S.seabed(ctx, w, h, h-104, t);
+
+    const x = w*.42, y = h*.48, s = Math.min(1.0, w/560);
+
+    // cavitation cloud at the prop
+    if(!S.REDUCED && cav()){
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i=0;i<10;i++){
+        const a = t*9 + i*1.7;
+        const rr2 = 10 + 16*Math.abs(Math.sin(a));
+        const px = x - 150*s + Math.cos(a*1.3)*26, py = y + Math.sin(a)*20;
+        ctx.fillStyle = 'rgba(220,245,255,'+(0.10+0.10*Math.sin(a*2))+')';
+        ctx.beginPath(); ctx.arc(px, py, rr2, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    S.drawSub(ctx, x, y, s, {prop, ballast:.5});
+
+    // wake
+    for(const p of wake){
+      ctx.fillStyle = 'rgba(200,235,255,'+Math.max(0,p.a*.5)+')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    }
+
+    // drag arrow at the bow (opposes motion)
+    const fdL = 18 + 58*Math.min(1, FD()/120e3);
+    const by = y - 58;
+    S.arrow(ctx, x + 108*s + 10, by, x + 108*s + 10 - fdL, by, 'rgba(255,180,84,.85)', 3);
+    ctx.font = '600 11px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = 'rgba(255,180,84,.9)'; ctx.textAlign = 'left';
+    ctx.fillText('F_D', x + 108*s + 14 - fdL, by - 8);
+
+    // cavitation banner
+    if(cav()){
+      ctx.fillStyle = 'rgba(255,122,107,.95)';
+      ctx.font = '700 12px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CAVITATION — bubbles forming on blade tips', x, h-120);
+    }
+  };
+
+  S.wireSlider(document.getElementById('s-speed'), (val)=>{ vKn = val; refresh(); if(st.REDUCED){ st.step(30); } });
+  refresh();
+  st.start();
+  if(S.REDUCED) st.settle();
+})();
+</script>
+<script>
+/* ================= 04 · sonar scene ================= */
+(function(){
+  const S = window.SUB;
+  const st = S.makeScene('scene-sonar');
+  const motes = S.makeMotes(20);
+  let pings = [], autoT = 2.8, lastEcho = null, blips = [];
+  let fishX = 0.55;
+  const SUBX = 110;
+
+  function subY(){ return st.h*.44; }
+  function mPerPx(){ return 1200 / st.w; }   // scene spans ~1.2 km
+  function distPx(tx){ return Math.max(0, tx - SUBX); }
+
+  function targets(){
+    return [
+      {id:'rock', x: st.w*.74, y: st.h-52, d: null, fixed:true},
+      {id:'fish', x: st.w*fishX, y: st.h*.66, d: null, fixed:false},
+      {id:'hill', x: st.w*.92, y: st.h-40, d: null, fixed:true}
+    ];
+  }
+
+  function fire(){
+    pings.push({t0: st.t, hits: {}, echoes: {}});
+    if(pings.length > 3) pings.shift();
+    autoT = 0;
+  }
+
+  function refresh(t){
+    if(!lastEcho) return;
+    const d = lastEcho.d, dt = lastEcho.dt;
+    document.getElementById('n-d').textContent = S.fmtInt(d)+' m';
+    document.getElementById('n-t').textContent = S.fmt(dt*1000,0)+' ms';
+  }
+
+  st.update = function(dt){
+    fishX -= dt*0.008;
+    if(fishX < 0.30) fishX = 0.62;
+    autoT += dt;
+    if(autoT > 3.4) fire();
+    const cspeed = st.w/1.35;   // px/s visual sound speed
+    for(let i=pings.length-1;i>=0;i--){
+      const p = pings[i];
+      const R = (st.t - p.t0)*cspeed;
+      const tgts = targets();
+      let allDone = true;
+      for(const tg of tgts){
+        const d = distPx(tg.x);
+        if(d < 10) continue;
+        if(!p.hits[tg.id] && R >= d){
+          p.hits[tg.id] = true;
+          p.echoes[tg.id] = {dAtHit: d, born: st.t};
+          blips.push({x: tg.x, y: tg.y, t: st.t});
+        } else if(p.hits[tg.id] && R < d){
+          p.hits[tg.id] = false;   // target moved out of range — keep listening
+        }
+        const e = p.echoes[tg.id];
+        if(e){
+          const back = (st.t - e.born)*cspeed;
+          if(back >= e.dAtHit){
+            delete p.echoes[tg.id];
+            p.hits[tg.id] = false;
+            lastEcho = {d: e.dAtHit*mPerPx(), dt: 2*e.dAtHit*mPerPx()/S.C_SOUND};
+            refresh(st.t);
+          } else allDone = false;
+        } else if(p.hits[tg.id] === undefined && R < d) allDone = false;
+      }
+      if(Object.keys(p.echoes).length === 0 && R > st.w*1.1) pings.splice(i,1);
+    }
+    blips = blips.filter(b => st.t - b.t < 0.9);
+  };
+
+  st.draw = function(t, dt, ctx, w, h){
+    S.waterBg(ctx, w, h, 0, '#072238');
+    S.drawMotes(ctx, motes, w, h, t);
+    const floorY = h-104;
+    S.seabed(ctx, w, h, floorY, t);
+    // rock + hill silhouettes
+    ctx.fillStyle = '#1d3a50';
+    ctx.beginPath(); ctx.ellipse(w*.74, floorY+8, 46, 26, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#182f42';
+    ctx.beginPath(); ctx.ellipse(w*.92, floorY+8, 70, 34, 0, Math.PI, 0); ctx.fill();
+
+    const sy = subY(), s = Math.min(.7, w/900);
+    S.drawSub(ctx, SUBX, sy, s, {ballast:.5, prop: S.REDUCED?1.2:t*4});
+
+    // fish
+    const fx = w*fishX, fy = h*.66 + Math.sin(t*2)*5;
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(-1,1);
+    ctx.fillStyle = '#3f6c8c';
+    ctx.beginPath(); ctx.ellipse(0,0,22,8,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-20,0); ctx.lineTo(-34,-9); ctx.lineTo(-34,9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0b1c29'; ctx.beginPath(); ctx.arc(12,-2,2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    const cspeed = w/1.35;
+    for(const p of pings){
+      const R = (t - p.t0)*cspeed;
+      // outgoing arc
+      if(R < w){
+        const a = 0.5*(1 - R/w);
+        ctx.strokeStyle = 'rgba(92,230,200,'+a+')';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(SUBX, sy, R, -1.15, 1.15); ctx.stroke();
+        ctx.strokeStyle = 'rgba(92,230,200,'+a*.45+')';
+        ctx.beginPath(); ctx.arc(SUBX, sy, Math.max(0,R-14), -1.15, 1.15); ctx.stroke();
+      }
+      // returning echoes
+      for(const id in p.echoes){
+        const e = p.echoes[id];
+        const back = (t - e.born)*cspeed;
+        const rem = e.dAtHit - back;
+        if(rem > 0){
+          ctx.strokeStyle = 'rgba(255,180,84,'+(0.25+0.45*back/e.dAtHit)+')';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(SUBX, sy, rem, Math.PI-1.15, Math.PI+1.15); ctx.stroke();
+        }
+      }
+    }
+    // blips
+    for(const b of blips){
+      const age = (t - b.t)/0.9;
+      ctx.fillStyle = 'rgba(255,230,160,'+(1-age)+')';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 5+age*22, 0, Math.PI*2); ctx.fill();
+    }
+    // nearest-echo marker
+    if(lastEcho){
+      const mx = lastEcho.d/mPerPx();
+      ctx.save();
+      ctx.setLineDash([4,6]);
+      ctx.strokeStyle = 'rgba(92,230,200,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(SUBX + mx, 26); ctx.lineTo(SUBX + mx, h-112); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(92,230,200,.9)';
+      ctx.font = '600 11px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(S.fmtInt(lastEcho.d)+' m', SUBX + mx, 20);
+    }
+    // scale bar
+    ctx.strokeStyle = 'rgba(140,180,205,.4)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, h-118); ctx.lineTo(16 + 300/mPerPx(), h-118); ctx.stroke();
+    ctx.fillStyle = 'rgba(140,180,205,.6)'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('300 m', 16, h-124);
+  };
+
+  document.getElementById('n-ping').addEventListener('click', ()=>{ fire(); if(st.REDUCED) st.step(900); });
+  st.start();
+  if(S.REDUCED){ st.step(900); }
+})();
+</script>
+<script>
+/* ================= 05 · trim scene ================= */
+(function(){
+  const S = window.SUB;
+  const st = S.makeScene('scene-trim');
+  const V = 10*0.5144;      // cruise 10 kn
+  const S_A = 8.0;          // plane area m²
+  const motes = S.makeMotes(18);
+  const streaks = [];
+  for(let i=0;i<18;i++) streaks.push({x:Math.random(), y:Math.random(), len:18+Math.random()*50, sp:.5+Math.random()});
+  let alpha = 0, pitch = 0, yFrac = 0.5, fc = 0;
+
+  function lift(){ return 0.5*S.RHO*V*V*S_A*(0.08*alpha)/1e3; }  // kN; >0 = downforce at bow
+
+  function refresh(){
+    const L = lift();
+    document.getElementById('t-a').textContent = (alpha>0?'+':'')+Math.round(alpha)+'°';
+    const b = document.getElementById('t-l');
+    b.textContent = Math.abs(L) < 0.5 ? '≈ 0 kN' : S.fmt(Math.abs(L),0)+' kN '+(L>0?'down':'up');
+    const el = document.getElementById('t-p');
+    const deg = pitch*180/Math.PI;
+    el.textContent = (deg>0?'+':'')+S.fmt(deg,1)+'°';
+    const hm = Math.round(yFrac*100);   // column spans 0–100 m
+    document.getElementById('t-h').textContent = S.fmtInt(hm)+' m';
+    document.getElementById('t-out').textContent = (alpha>0?'+':'')+Math.round(alpha)+'°';
+  }
+
+  st.update = function(dt){
+    const pTarget = (alpha/3) * Math.PI/180 * 1.4;   // visual gain
+    pitch += (pTarget - pitch)*Math.min(1, dt*1.4);
+    const vpx = 0.09;                                // column fractions / s at cruise
+    yFrac += Math.sin(pitch)*vpx*dt*(S.REDUCED?0:1);
+    yFrac = Math.max(.08, Math.min(.95, yFrac));
+    for(const s of streaks){
+      s.x -= (0.05 + V*0.006*s.sp)*dt*(S.REDUCED?0:1);
+      if(s.x < -0.05){ s.x = 1.05; s.y = Math.random(); }
+    }
+    if(++fc % 8 === 0) refresh();   // keep chips live while the loop runs
+  };
+
+  st.draw = function(t, dt, ctx, w, h){
+    const surf = 40, floor = h-104;
+    S.waterBg(ctx, w, h, 0, '#092c46');
+    S.surfaceLine(ctx, w, surf, t, 2.5);
+    S.seabed(ctx, w, h, floor, t);
+    S.drawMotes(ctx, motes, w, h, t);
+    ctx.save();
+    ctx.lineWidth = 1.2;
+    for(const s of streaks){
+      const x = s.x*w, y = s.y*h;
+      ctx.strokeStyle = 'rgba(170,215,245,.24)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s.len, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    const x = w*.45, y = surf + (floor-surf)*yFrac;
+    const s = Math.min(.8, w/700);
+    S.drawSub(ctx, x, y, s, {ballast:.5, prop: S.REDUCED?0.9:t*5, pitch: pitch, plane: alpha*Math.PI/180*1.5});
+
+    // lift arrow at bow plane
+    const L = lift();
+    if(Math.abs(L) > 0.5){
+      const bx = x + Math.cos(pitch)*91*s - Math.sin(pitch)*29*s;
+      const by = y + Math.sin(pitch)*91*s + Math.cos(pitch)*29*s + 6;
+      const al = 26 + 46*Math.min(1, Math.abs(L)/110);
+      const col = L > 0 ? 'rgba(255,180,84,.9)' : 'rgba(92,230,200,.9)';
+      S.arrow(ctx, bx, by, bx, by + (L>0?al:-al), col, 3);
+      ctx.font = '600 11px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = col; ctx.textAlign = 'left';
+      ctx.fillText('L', bx + 8, by + (L>0? al+4 : -al-4));
+    }
+
+    // depth ruler (left)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,180,205,.3)'; ctx.fillStyle = 'rgba(140,180,205,.5)';
+    ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+    const rx = 18;
+    ctx.beginPath(); ctx.moveTo(rx, surf); ctx.lineTo(rx, floor); ctx.stroke();
+    for(let i=0;i<=10;i++){
+      const yy = surf + (floor-surf)*i/10;
+      ctx.beginPath(); ctx.moveTo(rx, yy); ctx.lineTo(rx + (i%5===0?9:4), yy); ctx.stroke();
+      if(i%5===0) ctx.fillText((i*10)+' m', rx+13, yy+3);
+    }
+    ctx.restore();
+  };
+
+  S.wireSlider(document.getElementById('t-angle'), (val)=>{ alpha = val; refresh(); if(st.REDUCED){ st.step(200); refresh(); } });
+  refresh();
+  st.start();
+  if(S.REDUCED) st.settle();
+})();
+</script>
+
+</body>
+</html>
