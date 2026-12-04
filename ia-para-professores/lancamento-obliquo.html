@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lançamento oblíquo — simulador interativo</title>
+<!-- Aplica o tema salvo antes de pintar a página (sem piscar). Sem tema salvo, vale o do sistema. -->
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+/* ===== Tokens dos simuladores de Marcelo Rovai: claro (papel) e escuro ===== */
+:root{
+  --bg:#F4F1EA; --card:#FFFFFF; --ink:#1B2029; --body:#3A404B; --muted:#5B6270; --line:#DDD6C8; --grid:#ECE6DA; --field:#FCFBF7;
+  --accent:#9A4F1F; --accent-tint:#F3DCC9;
+  /* séries de dados (gráficos, parâmetros) */
+  --s1:#2F6F8F; --s2:#B5462F; --s3:#3F7A3A; --s4:#7A4FA3; --s5:#C27C12;
+  --ok:#3F7A3A; --warn:#C27C12; --bad:#A63D2A;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161A21; --card:#1F242D; --ink:#F1EEE7; --body:#D2D5DB; --muted:#9AA1AD; --line:#343B47; --grid:#2A303A; --field:#171C24;
+  --accent:#E08A55; --accent-tint:#3D2A1E;
+  --s1:#7DB6D3; --s2:#F08A72; --s3:#8FC987; --s4:#C2A0E8; --s5:#F2B84B;
+  --ok:#8FC987; --warn:#F2B84B; --bad:#F08A72;
+}}
+:root[data-theme="dark"]{
+  --bg:#161A21; --card:#1F242D; --ink:#F1EEE7; --body:#D2D5DB; --muted:#9AA1AD; --line:#343B47; --grid:#2A303A; --field:#171C24;
+  --accent:#E08A55; --accent-tint:#3D2A1E;
+  --s1:#7DB6D3; --s2:#F08A72; --s3:#8FC987; --s4:#C2A0E8; --s5:#F2B84B;
+  --ok:#8FC987; --warn:#F2B84B; --bad:#F08A72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:19px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 48px;position:relative}
+h1,h2{font-family:Cambria,Georgia,serif;color:var(--ink);margin:0}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.1;padding-right:52px}
+h2{font-size:22px;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+.lead{font-size:19px;color:var(--muted);max-width:860px;margin:10px 0 24px}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ctl{margin-bottom:18px}
+.ctl label{display:flex;justify-content:space-between;font-size:18px;color:var(--ink)}
+.ctl label b{font-variant-numeric:tabular-nums}
+.ctl small{display:block;color:var(--muted);font-size:15px;line-height:1.35;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:17px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.toggle{display:flex;gap:8px;margin-bottom:18px}
+.toggle button{flex:1}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btnrow{display:flex;gap:8px;margin-top:2px}
+.btnrow button{flex:1}
+.formula{font-family:Cambria,Georgia,serif;font-size:clamp(21px,2.7vw,27px);color:var(--ink);margin:0 0 10px;font-variant-numeric:tabular-nums}
+.formula .lbl{font-family:system-ui,sans-serif;font-size:15px;color:var(--muted);display:block;letter-spacing:.06em;text-transform:uppercase}
+canvas{width:100%;height:auto;aspect-ratio:16/9;display:block;touch-action:pan-y}
+.live{font-size:16px;color:var(--muted);margin-top:10px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:16px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:24px;height:4px;border-radius:2px;display:inline-block}
+.sw.dot{width:12px;height:12px;border-radius:50%}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi .n{font-family:Cambria,Georgia,serif;font-size:30px;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:15px;color:var(--muted)}
+.kpi .h{font-size:14px;color:var(--muted);margin-top:2px}
+.ask{background:var(--accent-tint);border-left:4px solid var(--accent);padding:14px 16px;border-radius:6px;margin-top:18px;color:var(--ink)}
+details{margin-top:24px}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px;line-height:1.45;color:var(--ink);margin:10px 0 0}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+/* Botão de tema: mostra o tema para o qual se pode trocar (lua no claro, sol no escuro) */
+.theme-toggle{position:absolute;top:28px;right:16px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted)}
+.theme-toggle:hover{color:var(--ink);border-color:var(--accent)}
+.theme-toggle svg{width:18px;height:18px;display:none}
+.theme-toggle .icon-moon{display:block}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon{display:none}
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun{display:block}
+}
+</style>
+<style>
+/* botão e janela do vídeo de demonstração */
+.vbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 14px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.vbtn:hover{filter:brightness(1.1)}
+.vmodal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.vmodal.on{display:flex}
+.vmodal .vbox{position:relative;width:min(1100px,100%)}
+.vmodal video{display:block;width:100%;max-height:calc(100vh - 80px);border-radius:10px;background:#000}
+.vmodal .vx{position:absolute;top:-40px;right:0;font:700 15px/1 system-ui,Arial,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:7px 12px;cursor:pointer}
+.vmodal .vnote{color:#ddd;font:14px/1.4 system-ui,Arial,sans-serif;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="theme-toggle" type="button" id="themeBtn" aria-label="Alternar tema claro / escuro" title="Tema claro / escuro">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+
+  <div class="kicker">Física · 1º ano do Ensino Médio · simulador criado com IA</div>
+  <h1>Lançamento oblíquo</h1>
+  <button type="button" class="vbtn" id="vopen">▶ Ver o vídeo (1 min 33 s)</button>
+  <p class="lead">Mexe na velocidade inicial e no ângulo de lançamento e observa a trajetória do projétil, o alcance e a altura máxima. Aperte <b>▶ Lançar</b> para ver o projétil em voo, com as componentes da velocidade em cada instante.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Parâmetros">
+      <h2>Parâmetros</h2>
+      <div class="ctl">
+        <label for="vel">Velocidade inicial v₀ <b id="velV"></b></label>
+        <input id="vel" type="range" min="5" max="80" step="1" value="30">
+        <small>Com que força o projétil sai. Mais rápido = voa mais longe e mais alto.</small>
+      </div>
+      <div class="ctl">
+        <label for="ang">Ângulo de lançamento θ <b id="angV"></b></label>
+        <input id="ang" type="range" min="5" max="85" step="1" value="45">
+        <small>Para que direção o projétil sai. 45° dá o alcance máximo para esta velocidade.</small>
+      </div>
+      <div class="toggle" id="presets" role="group" aria-label="Ângulos sugeridos">
+        <button type="button" data-ang="30" aria-pressed="false">30°</button>
+        <button type="button" data-ang="45" aria-pressed="false">45°</button>
+        <button type="button" data-ang="60" aria-pressed="false">60°</button>
+      </div>
+      <div class="btnrow">
+        <button type="button" id="launch">▶ Lançar</button>
+        <button type="button" id="reset">↺ Reiniciar</button>
+      </div>
+      <small style="display:block;color:var(--muted);font-size:15px;margin-top:14px;line-height:1.4">
+        Gravidade fixa: g = 9,8 m/s² (Terra). Sem resistência do ar: só a gravidade age depois do lançamento.
+      </small>
+    </section>
+
+    <section class="card" aria-label="Gráfico">
+      <p class="formula"><span class="lbl">Alcance horizontal (volta ao chão)</span><span id="fRange"></span></p>
+      <p class="formula"><span class="lbl">Altura máxima</span><span id="fHeight"></span></p>
+      <canvas id="plot" aria-label="Trajetória do projétil"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i> trajetória percorrida</span>
+        <span><i class="sw" style="background:var(--muted);opacity:.6"></i> trajetória prevista</span>
+        <span><i class="sw dot" style="background:var(--accent)"></i> projétil</span>
+        <span><i class="sw" style="background:var(--s2)"></i> vetor velocidade inicial</span>
+      </div>
+      <div class="live" id="live"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Alcance</div><div class="n" id="kR"></div><div class="h">R = v₀²·sen(2θ)/g</div></div>
+        <div class="kpi"><div class="l">Altura máxima</div><div class="n" id="kH"></div><div class="h">H = v₀²·sen²θ/(2g)</div></div>
+        <div class="kpi"><div class="l">Tempo de voo</div><div class="n" id="kT"></div><div class="h">T = 2·v₀·senθ/g</div></div>
+        <div class="kpi"><div class="l">Ângulo equivalente</div><div class="n" id="kEq"></div><div class="h">complementar: mesmo alcance</div></div>
+      </div>
+      <div class="ask"><strong>Pergunta para prever antes de mexer:</strong> com a mesma velocidade inicial, o lançamento a 30° e o lançamento a 60° têm o mesmo alcance? Faça sua previsão e depois teste arrastando o controle do ângulo.</div>
+    </section>
+  </div>
+
+  <details>
+    <summary>O pedido que gerou este simulador</summary>
+    <pre>Crie um simulador interativo em um único arquivo HTML (HTML, CSS e JavaScript juntos, sem bibliotecas externas e sem servidor), em português. Responda apenas com o código completo, num único bloco, de &lt;!DOCTYPE html&gt; até &lt;/html&gt;, sem usar Python e sem criar arquivos.
+
+[TEMA] Lançamento oblíquo (movimento de projétil)
+[PARA QUEM] Alunos do 1º ano do Ensino Médio
+[O QUE O ALUNO PODE MEXER] Velocidade inicial (5 a 80 m/s), ângulo de lançamento (5° a 85°), presets 30°/45°/60° e o botão Lançar
+[O QUE APARECE NA TELA] A trajetória desenhada em eixos com marcações em metros, altura máxima e alcance marcados no gráfico, tempo de voo, e o projétil em voo com leitura instantânea de t, x, y, vₓ e v_y
+[PERGUNTA QUE O SIMULADOR AJUDA A RESPONDER] Com a mesma velocidade inicial, ângulos complementares (30° e 60°) dão o mesmo alcance?
+[EXTRAS] Animação do lançamento com duração proporcional ao tempo de voo, g = 9,8 m/s² sem resistência do ar, tema claro e escuro</pre>
+  </details>
+
+  <footer>Gerado pelo Qwen4-35B-A3B sob a direção de Marcelo Rovai. Roda inteiro no navegador, sem internet.</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function f1(n) { return n.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 0 }); }
+  var G = 9.8;
+
+  // Física do lançamento oblíquo (sem resistência do ar).
+  function metrics(v, th) {
+    return {
+      T: 2 * v * Math.sin(th) / G,          // tempo de voo
+      R: v * v * Math.sin(2 * th) / G,      // alcance horizontal
+      H: v * v * Math.sin(th) * Math.sin(th) / (2 * G) // altura máxima
+    };
+  }
+
+  var cv = $("plot"), ctx = cv.getContext("2d");
+  // Canvas nítido na Retina: setTransform (e não scale) para não acumular escala.
+  function fit() {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: w, h: h };
+  }
+
+  // Estado da animação
+  var tSim = 0, playing = false, startMs = 0, durMs = 0, Tcur = 0;
+
+  function niceStep(range, n) {
+    var raw = range / n;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var q = raw / p;
+    var s = q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10;
+    return s * p;
+  }
+
+  function draw() {
+    var v = +$("vel").value, deg = +$("ang").value;
+    var th = deg * Math.PI / 180;
+    var m = metrics(v, th);
+    Tcur = m.T;
+
+    // ----- Textos e painéis -----
+    $("velV").textContent = v + " m/s";
+    $("angV").textContent = deg + "°";
+    $("fRange").textContent = "R = v₀²·sen(2θ)/g = (" + v + "² · sen " + (2 * deg) + "°) / 9,8 = " + f1(m.R) + " m";
+    $("fHeight").textContent = "H = v₀²·sen²θ/(2g) = (" + v + "² · sen²" + deg + "°) / (2 · 9,8) = " + f1(m.H) + " m";
+    $("kR").textContent = f1(m.R) + " m";
+    $("kH").textContent = f1(m.H) + " m";
+    $("kT").textContent = f1(m.T) + " s";
+    $("kEq").textContent = (90 - deg) + "°";
+    var presetBtns = $("presets").querySelectorAll("button");
+    for (var i = 0; i < presetBtns.length; i++) {
+      presetBtns[i].setAttribute("aria-pressed", String(+presetBtns[i].getAttribute("data-ang") === deg));
+    }
+    if (tSim > 0 || playing) {
+      var x = v * Math.cos(th) * tSim;
+      var y = v * Math.sin(th) * tSim - 0.5 * G * tSim * tSim;
+      var vx = v * Math.cos(th);
+      var vy = v * Math.sin(th) - G * tSim;
+      $("live").textContent = "t = " + f1(tSim) + " s · x = " + f1(x) + " m · y = " + f1(y) +
+        " m · vₓ = " + f1(vx) + " m/s · v_y = " + f1(vy) + " m/s";
+    } else {
+      $("live").textContent = "Aperte ▶ Lançar para ver o projétil em voo (v₀ = " + v + " m/s a " + deg + "°).";
+    }
+
+    // ----- Desenho -----
+    var s = fit(), W = s.w, H = s.h;
+    ctx.fillStyle = css("--card"); ctx.fillRect(0, 0, W, H);
+
+    var padL = 56, padB = 44, padT = 18, padR = 18;
+    var worldW = Math.max(m.R, 8) * 1.06;
+    var worldH = Math.max(m.H, 6) * 1.3;
+    var scale = Math.min((W - padL - padR) / worldW, (H - padT - padB) / worldH);
+    var ox = padL, oy = H - padB;
+    function X(x) { return ox + x * scale; }
+    function Y(y) { return oy - y * scale; }
+
+    // Grade e eixos com marcações em metros
+    var stepX = niceStep(worldW, 6); while (stepX * scale < 34) stepX *= 2;
+    var stepY = niceStep(worldH, 4); while (stepY * scale < 30) stepY *= 2;
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    ctx.font = "12px system-ui, sans-serif";
+    var gx, gy;
+    for (gx = stepX; X(gx) < W - padR; gx += stepX) {
+      ctx.beginPath(); ctx.moveTo(X(gx), padT); ctx.lineTo(X(gx), oy); ctx.stroke();
+    }
+    for (gy = stepY; Y(gy) > padT; gy += stepY) {
+      ctx.beginPath(); ctx.moveTo(ox, Y(gy)); ctx.lineTo(W - padR, Y(gy)); ctx.stroke();
+    }
+    ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ox, padT - 4); ctx.lineTo(ox, oy); ctx.stroke(); // eixo y
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(W - padR + 4, oy); ctx.stroke(); // eixo x (chão)
+    ctx.fillStyle = css("--muted");
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (gx = stepX; X(gx) < W - padR; gx += stepX) ctx.fillText(f1(gx), X(gx), oy + 6);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (gy = stepY; Y(gy) > padT; gy += stepY) ctx.fillText(f1(gy), ox - 8, Y(gy));
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("y (m)", ox + 8, padT - 2);
+    ctx.textAlign = "right"; ctx.fillText("x (m)", W - padR, oy + 22);
+
+    function pathPoint(t) {
+      return { x: v * Math.cos(th) * t, y: v * Math.sin(th) * t - 0.5 * G * t * t };
+    }
+
+    // Trajetória prevista (fantasma, tracejada)
+    ctx.save();
+    ctx.strokeStyle = css("--muted"); ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    var N = 160, k, p;
+    for (k = 0; k <= N; k++) {
+      p = pathPoint(Tcur * k / N);
+      k ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y));
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Trajetória já percorrida (sólida)
+    if (tSim > 0) {
+      ctx.strokeStyle = css("--s1"); ctx.lineWidth = 3;
+      ctx.beginPath();
+      var M = Math.max(2, Math.round(160 * tSim / Tcur));
+      for (k = 0; k <= M; k++) {
+        p = pathPoint(tSim * k / M);
+        k ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y));
+      }
+      ctx.stroke();
+    }
+
+    // Marcadores de altura máxima e alcance
+    ctx.save();
+    ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(m.R / 2), oy); ctx.lineTo(X(m.R / 2), Y(m.H)); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = css("--muted"); ctx.font = "13px system-ui, sans-serif"; ctx.textBaseline = "bottom";
+    var hLabel = "altura máx. = " + f1(m.H) + " m";
+    var hX = Math.min(X(m.R / 2) + 8, W - 12 - ctx.measureText(hLabel).width);
+    ctx.textAlign = "left";
+    ctx.fillText(hLabel, hX, Y(m.H) - 4);
+    var rLabel = "alcance = " + f1(m.R) + " m";
+    var rW = ctx.measureText(rLabel).width;
+    var rX = Math.max(Math.min(X(m.R) - rW / 2, W - 10 - rW), ox + 4);
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(rLabel, rX, oy - 6);
+
+    // Vetor velocidade inicial + arco do ângulo
+    var Lp = Math.min(W - padL - padR, H - padT - padB) * 0.24;
+    var ex = ox + Lp * Math.cos(th), ey = oy - Lp * Math.sin(th);
+    ctx.save();
+    ctx.strokeStyle = css("--s2"); ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+    // ponta da seta
+    var aBack = Math.atan2(ey - oy, ex - ox);
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 11 * Math.cos(aBack - 0.42), ey - 11 * Math.sin(aBack - 0.42));
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 11 * Math.cos(aBack + 0.42), ey - 11 * Math.sin(aBack + 0.42));
+    ctx.stroke();
+    // arco do ângulo
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, 30, -th, 0); ctx.stroke();
+    ctx.fillStyle = css("--s2"); ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(deg + "°", ox + 44 * Math.cos(th / 2), oy - 44 * Math.sin(th / 2));
+    ctx.restore();
+
+    // Projétil
+    var bp = pathPoint(tSim);
+    ctx.beginPath();
+    ctx.arc(X(bp.x), Y(bp.y), 7, 0, 2 * Math.PI);
+    ctx.fillStyle = css("--accent"); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = css("--card"); ctx.stroke();
+  }
+
+  // ----- Animação -----
+  function loop() {
+    if (!playing) return;
+    var el = performance.now() - startMs;
+    var f = Math.min(1, el / durMs);
+    tSim = Tcur * f;
+    draw();
+    if (f < 1) { requestAnimationFrame(loop); }
+    else { playing = false; draw(); }
+  }
+  function stopAnim() {
+    playing = false; tSim = 0;
+  }
+  function launch() {
+    var v = +$("vel").value, th = (+$("ang").value) * Math.PI / 180;
+    Tcur = metrics(v, th).T;
+    durMs = Math.min(3600, Math.max(1300, Tcur * 280));
+    tSim = 0; playing = true; startMs = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  // ----- Controles -----
+  $("vel").addEventListener("input", function () { stopAnim(); draw(); });
+  $("ang").addEventListener("input", function () { stopAnim(); draw(); });
+  $("launch").addEventListener("click", launch);
+  $("reset").addEventListener("click", function () {
+    $("vel").value = 30; $("ang").value = 45; stopAnim(); draw();
+  });
+  var presetBtns = $("presets").querySelectorAll("button");
+  for (var i = 0; i < presetBtns.length; i++) {
+    presetBtns[i].addEventListener("click", function () {
+      $("ang").value = this.getAttribute("data-ang"); stopAnim(); draw();
+    });
+  }
+  window.addEventListener("resize", draw);
+
+  // Tema: alterna claro/escuro, salva a escolha e redesenha o canvas.
+  $("themeBtn").addEventListener("click", function () {
+    var r = document.documentElement;
+    var cur = r.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    r.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    draw();
+  });
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", draw);
+
+  draw();
+})();
+</script>
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Vídeo de demonstração">
+ <div class="vbox"><button type="button" class="vx" id="vclose">Fechar ✕</button>
+ <video id="vplayer" controls preload="none" playsinline poster="videos/lancamento-obliquo.jpg"><source src="videos/lancamento-obliquo.mp4" type="video/mp4"><track kind="subtitles" srclang="pt-BR" label="Português" src="videos/lancamento-obliquo.vtt"></video>
+ <div class="vnote">Legenda opcional: botão CC do vídeo. Narração com a voz de Marcelo Rovai, clonada com OmniVoice.</div></div>
+</div>
+<script>
+(function () {
+  var m = document.getElementById("vmodal"), v = document.getElementById("vplayer");
+  function abrir() { m.classList.add("on"); v.play().catch(function () {}); }
+  function fechar() { v.pause(); m.classList.remove("on"); }
+  document.getElementById("vopen").addEventListener("click", abrir);
+  document.getElementById("vclose").addEventListener("click", fechar);
+  m.addEventListener("click", function (e) { if (e.target === m) fechar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.classList.contains("on")) fechar(); });
+})();
+</script>
+</body>
+</html>
