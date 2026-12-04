@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Equações Trigonométricas</title>
+<style>
+  :root{
+    --bg:#F4F1EA; --card:#FFFFFF; --ink:#1B2029; --body:#3A404B; --muted:#5B6270;
+    --line:#DDD6C8; --grid:#ECE6DA; --field:#FCFBF7;
+    --f:#2F6F8F; --accent:#9A4F1F; --accent-tint:#F3DCC9; --accent2:#7A4FA3;
+    --pa:#B5462F; --pb:#3F7A3A; --pd:#C27C12;
+    --ok:#3F7A3A; --warn:#C27C12; --bad:#A63D2A;
+  }
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#161A21; --card:#1F242D; --ink:#F1EEE7; --body:#D2D5DB; --muted:#9AA1AD;
+    --line:#343B47; --grid:#2A303A; --field:#171C24;
+    --f:#7DB6D3; --accent:#E08A55; --accent-tint:#3D2A1E; --accent2:#C2A0E8;
+    --pa:#F08A72; --pb:#8FC987; --pd:#F2B84B;
+    --ok:#8FC987; --warn:#F2B84B; --bad:#F08A72;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#161A21; --card:#1F242D; --ink:#F1EEE7; --body:#D2D5DB; --muted:#9AA1AD;
+    --line:#343B47; --grid:#2A303A; --field:#171C24;
+    --f:#7DB6D3; --accent:#E08A55; --accent-tint:#3D2A1E; --accent2:#C2A0E8;
+    --pa:#F08A72; --pb:#8FC987; --pd:#F2B84B;
+    --ok:#8FC987; --warn:#F2B84B; --bad:#F08A72;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--body);
+    font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 48px}
+  header{margin-bottom:22px}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+    font-weight:700;margin-bottom:6px}
+  h1{font-family:Cambria,Georgia,serif;color:var(--ink);margin:0;
+    font-size:clamp(28px,4vw,40px);line-height:1.12}
+  .sub{color:var(--muted);font-size:17px;max-width:860px;margin:10px 0 0}
+  .grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px;box-shadow:0 1px 3px rgba(27,32,41,.05)}
+  .card h2{font-family:Cambria,Georgia,serif;font-size:21px;font-weight:700;
+    margin:0 0 14px;color:var(--ink)}
+  label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  select,input[type=text]{width:100%;padding:10px 12px;border-radius:8px;
+    border:1px solid var(--line);background:var(--field);color:var(--ink);
+    font:inherit;font-size:16px;outline:none}
+  select:focus,input:focus{border-color:var(--accent)}
+  .inrow{display:flex;gap:8px}.inrow input{flex:1;min-width:0}
+  .sqrtbtn{flex:0 0 auto;width:44px;border:1px solid var(--line);border-radius:8px;
+    background:var(--field);color:var(--ink);font-size:19px;cursor:pointer;
+    font-family:Cambria,Georgia,serif;padding:0}
+  .sqrtbtn:hover{border-color:var(--accent);background:var(--accent-tint)}
+  .row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1;min-width:0}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:9px 10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:15px;
+    font-weight:600;transition:.15s}
+  .seg button:hover{border-color:var(--muted)}
+  .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .eqbox{font-family:Cambria,Georgia,serif;color:var(--ink);background:var(--field);
+    border:2px solid var(--ink);border-radius:12px;padding:14px 10px;text-align:center;
+    margin:16px 0 4px;font-size:clamp(22px,3vw,28px)}
+  .eqbox .pa{color:var(--pa)}
+  .eqbox .pb{color:var(--pb)}
+  .hint{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{background:var(--field);border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--accent);background:var(--accent-tint)}
+  .solvebtn{width:100%;margin-top:16px;padding:12px 16px;border:0;border-radius:999px;
+    cursor:pointer;background:var(--accent);color:#fff;font:inherit;font-size:17px;
+    font-weight:700;letter-spacing:.2px}
+  .solvebtn:hover{filter:brightness(1.12)}
+  .steps{margin-top:6px}
+  .step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);
+    display:grid;place-items:center;font-size:13px;font-weight:700}
+  .step .t{font-size:15.5px;line-height:1.55;color:var(--body)}
+  .step .t b{color:var(--ink)}
+  .sol-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+  .sol-table th,.sol-table td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+  .sol-table th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  .sol-table td{font-family:Cambria,Georgia,serif;color:var(--ink)}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge.ok{background:var(--ok);color:var(--bg)}
+  .badge.bad{background:var(--bad);color:var(--bg)}
+  canvas{width:100%;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:block}
+  .vizrow{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:20px}
+  @media(max-width:860px){.vizrow{grid-template-columns:1fr}}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .swatch{width:22px;height:4px;border-radius:2px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .general{background:var(--accent-tint);border-left:4px solid var(--accent);
+    border-radius:6px;padding:14px 16px;margin-top:14px;color:var(--ink);
+    font-family:Cambria,Georgia,serif;font-size:17px;line-height:1.7}
+  .footer{margin-top:28px;color:var(--muted);font-size:14px}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+  .frac .num{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.2}
+  .frac .den{padding:0 4px;line-height:1.2}
+</style>
+<style>
+/* botão e janela do vídeo de demonstração (padrão da página) */
+.vbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 14px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.vbtn:hover{filter:brightness(1.1)}
+.vmodal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.vmodal.on{display:flex}
+.vmodal .vbox{position:relative;width:min(1100px,100%)}
+.vmodal video{display:block;width:100%;max-height:calc(100vh - 80px);border-radius:10px;background:#000}
+.vmodal .vx{position:absolute;top:-40px;right:0;font:700 15px/1 system-ui,Arial,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:7px 12px;cursor:pointer}
+.vmodal .vnote{color:#ddd;font:14px/1.4 system-ui,Arial,sans-serif;margin-top:8px;text-align:center}
+details{margin-top:24px}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px;line-height:1.45;color:var(--ink);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Matemática · simulador criado com IA</div>
+    <h1>Simulador de Equações Trigonométricas</h1>
+    <div class="sub">Resolução passo a passo, gráfico e círculo unitário — para aulas de ensino médio</div>
+    <button type="button" class="vbtn" id="vopen">▶ Ver o vídeo (1 min 36 s)</button>
+  </header>
+
+  <div class="grid">
+    <!-- PAINEL DE CONTROLE -->
+    <div class="card">
+      <h2>Configuração</h2>
+
+      <label>Função trigonométrica</label>
+      <div class="seg" id="funcSeg">
+        <button data-f="sin" class="on">sen x</button>
+        <button data-f="cos">cos x</button>
+        <button data-f="tan">tg x</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Coeficiente a</label>
+          <div class="inrow">
+            <button type="button" class="sqrtbtn" id="sqrtA" title="Inserir √ na posição do cursor">√</button>
+            <input type="text" id="coefA" value="1" placeholder="ex: 2√3, 1/2, -0,5">
+          </div>
+        </div>
+        <div>
+          <label>Termo b</label>
+          <div class="inrow">
+            <button type="button" class="sqrtbtn" id="sqrtB" title="Inserir √ na posição do cursor">√</button>
+            <input type="text" id="coefB" value="0" placeholder="ex: √3/2, 2√3/3, -0,5">
+          </div>
+        </div>
+      </div>
+      <div class="hint">A equação resolvida é <b>a · f(x) + b = 0</b>. Exemplos aceitos: <b>√3/2</b>, <b>2√3</b>, <b>-3√2/2</b>, <b>raiz(2)/2</b>, <b>2*sqrt(3)/3</b>, frações (1/2) e decimais com vírgula ou ponto (2,5). O botão <b>√</b> à esquerda de cada campo insere o símbolo no cursor; com o valor padrão (1 ou 0) no campo, o √ o substitui.</div>
+
+      <label>Unidade de ângulo</label>
+      <div class="seg" id="unitSeg">
+        <button data-u="rad" class="on">Radianos (π)</button>
+        <button data-u="deg">Graus (°)</button>
+      </div>
+
+      <label>Intervalo para listar soluções</label>
+      <select id="interval">
+        <option value="0,2pi">[0, 2π]  (ou 0° a 360°)</option>
+        <option value="0,pi">[0, π]  (ou 0° a 180°)</option>
+        <option value="-pi,pi">[-π, π]  (ou -180° a 180°)</option>
+        <option value="0,4pi">[0, 4π]  (ou 0° a 720°)</option>
+      </select>
+
+      <div class="eqbox" id="eqPreview">sen(x) = 0</div>
+
+      <button class="solvebtn" id="solveBtn">Resolver equação ➜</button>
+
+      <label style="margin-top:18px">Exemplos rápidos</label>
+      <div class="chips" id="presets"></div>
+    </div>
+
+    <!-- PAINEL DE RESULTADOS -->
+    <div class="card">
+      <h2>Resolução</h2>
+      <div class="steps" id="steps"><div class="hint">Ajuste os valores e clique em <b>Resolver equação</b>.</div></div>
+      <div class="general" id="general" style="display:none"></div>
+      <div id="solWrap"></div>
+    </div>
+  </div>
+
+  <!-- VISUALIZAÇÕES -->
+  <div class="vizrow">
+    <div class="card">
+      <h2>Gráfico da função</h2>
+      <canvas id="graph" height="360"></canvas>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--f)"></span> f(x)</span>
+        <span><span class="swatch" style="background:var(--warn)"></span> linha y = valor</span>
+        <span><span class="dot" style="background:var(--ok)"></span> soluções</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Círculo unitário</h2>
+      <canvas id="circle" height="360"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--ok)"></span> ângulos solução</span>
+        <span><span class="swatch" style="background:var(--accent2)"></span> raio / projeções</span>
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>O pedido que gerou este simulador</summary>
+<pre>Crie um simulador interativo em um único arquivo HTML (HTML, CSS e JavaScript juntos, sem bibliotecas externas e sem servidor), em português. Responda apenas com o código completo, num único bloco, de &lt;!DOCTYPE html&gt; até &lt;/html&gt;, sem usar Python e sem criar arquivos.
+
+TEMA: [equações trigonométricas: a·f(x) + b = 0, com f = sen, cos ou tg]
+PARA QUEM: alunos do [3º ano do Ensino Médio], disciplina [Matemática].
+O QUE O ALUNO PODE MEXER: [campos para o coeficiente a e o termo b, aceitando frações (1/2), raízes (√3/2) e decimais com vírgula ou ponto, com valores padrão a = 1 e b = 0, um botão √ para inserir raiz na posição do cursor, botões para escolher sen/cos/tg, unidade em radianos ou graus, o intervalo de soluções (0 a 2π, 0 a 4π) e um botão "Resolver equação"]
+O QUE APARECE NA TELA: [a prévia da equação enquanto o aluno digita; a resolução passo a passo com valores exatos — isolar a função, verificar se existe solução, o ângulo de referência e as soluções no intervalo; a solução geral com k ∈ ℤ; e a tabela de soluções em radianos e graus. Abaixo, o gráfico da função com os pontos verdes nas soluções e o círculo unitário com raios e projeções]
+PERGUNTA QUE O SIMULADOR AJUDA A RESPONDER: [como resolver a·f(x) + b = 0 passo a passo? Quais valores de a e b não têm solução? Como o ângulo de referência gera todas as soluções do intervalo?]
+EXTRAS: [oito exemplos rápidos prontos, tema claro e escuro, valores sempre exatos (frações e raízes, nunca decimais) em formato brasileiro, e letras grandes para projetar em sala]</pre>
+  </details>
+
+  <div class="footer">Ferramenta educacional autônoma — funciona offline. Basta abrir este arquivo em um navegador. Protótipo da palestra "IA para Professores", gerado pelo Qwen4-35B-A3B sob a direção de Marcelo Rovai.</div>
+</div>
+
+<script>
+"use strict";
+const PI=Math.PI, TAU=2*Math.PI;
+const state={func:'sin',unit:'rad',a:1,b:0,interval:[0,TAU],solutions:[],k:null};
+
+/* ---------- utilitários ---------- */
+const $=id=>document.getElementById(id);
+function fmt(x,d=4){return (Math.round(x*10**d)/10**d).toString().replace('.',',').replace('-','−');}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+
+// formata um número como múltiplo simples de π -> {num,den} ou null
+function piFrac(x){
+  if(Math.abs(x)<1e-9)return{num:0,den:1};
+  const r=x/PI;
+  for(let den=1;den<=60;den++){
+    const num=r*den;
+    if(Math.abs(num-Math.round(num))<1e-6)return{num:Math.round(num),den};
+  }
+  return null;
+}
+function piLabel(x){
+  const f=piFrac(x);
+  if(!f)return fmt(x)+' rad';
+  let{num,den}=f;const g=gcd(num,den);num/=g;den/=g;
+  const sign=num<0?'-':'';num=Math.abs(num);
+  if(num===0)return'0';
+  let s=sign+(num===1?'':num);
+  s+= den===1?'π':'π/'+den;
+  return s;
+}
+function angleStr(x){return state.unit==='rad'?piLabel(x):(fmt(x*180/PI,2)+'°');}
+
+// parser de valores: aceita 0.5, -1/2, √2/2, √3, 2 etc.
+function parseVal(str){
+  let s=(str||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');
+  if(!s)return null;
+  let sign=1;
+  if(s[0]==='-'){sign=-1;s=s.slice(1);}else if(s[0]==='+')s=s.slice(1);
+  if(!s)return null;
+  // fração: exatamente uma '/', separando numerador/denominador
+  let numS=s,denS=null;
+  const i=s.indexOf('/');
+  if(i>=0){
+    if(i===0||i===s.length-1||s.indexOf('/',i+1)>=0)return null;
+    numS=s.slice(0,i);denS=s.slice(i+1);
+  }
+  const matchRad=t=>{ // √3, √(3), sqrt(3), raiz(3) — raiz completa ou null
+    const m=t.match(/^(√|sqrt|raiz)(?:\(([^()]*)\)|(\d+(?:[.,]\d+)?))$/i);
+    if(!m)return null;
+    const c=m[2]!==undefined?m[2]:m[3];
+    if(c===undefined||!/^\d+(?:[.,]\d+)?$/.test(c))return null;
+    const v=Math.sqrt(parseFloat(c.replace(',','.')));
+    return isFinite(v)?{v,txt:'√'+c}:null;
+  };
+  const parseTerm=t=>{ // número | raiz | coeficiente[*·]raiz — completos ou null
+    if(!t)return null;
+    let sgn=1;
+    if(t[0]==='-'){sgn=-1;t=t.slice(1);}else if(t[0]==='+')t=t.slice(1);
+    if(!t)return null;
+    if(/^\d+(?:[.,]\d+)?$/.test(t)){const v=parseFloat(t.replace(',','.'));return isFinite(v)?{v:sgn*v,txt:t}:null;}
+    let r=matchRad(t);
+    if(r)return{v:sgn*r.v,txt:(sgn<0?'-':'')+r.txt};
+    const m=t.match(/^(\d+(?:[.,]\d+)?)[*·]?(.+)$/); // coeficiente antes da raiz (vírgula decimal ok)
+    if(m){
+      r=matchRad(m[2]);
+      if(r)return{v:sgn*parseFloat(m[1].replace(',','.'))*r.v,txt:(sgn<0?'-':'')+m[1]+r.txt};
+    }
+    return null;
+  };
+  const num=parseTerm(numS);
+  if(!num)return null;
+  let v=num.v,denTxt='';
+  if(denS!==null){
+    const den=parseTerm(denS);
+    if(!den||den.v===0)return null;
+    v/=den.v;denTxt='/'+den.txt;
+  }
+  v=sign*v;
+  if(!isFinite(v))return null;
+  return{v,txt:(sign<0?'-':'')+num.txt+denTxt};
+}
+function buildSqrt(n,d,sign){
+  const pre=sign<0?'-':'';
+  const rad=(n===1)?'':('√'+n);
+  if(d===1)return pre+(rad||'1');
+  return pre+fracHTML(rad||'1',d);
+}
+function fracHTML(n,d,sign=1){
+  const pre=sign<0?'-':'';
+  return pre+'<span class="frac"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>';
+}
+
+/* ---------- representação exata de valores notáveis ---------- */
+const NOTAVEIS=[
+  {v:0.5,h:fracHTML(1,2)},
+  {v:Math.SQRT2/2,h:fracHTML('√2',2)},
+  {v:Math.sqrt(3)/2,h:fracHTML('√3',2)},
+  {v:Math.sqrt(3)/3,h:fracHTML('√3',3)},
+  {v:Math.sqrt(2),h:'√2'},
+  {v:Math.sqrt(3),h:'√3'},
+];
+// devolve a forma exata (fração/raiz) quando o valor for notável; senão, decimal
+function exactVal(v){
+  const av=Math.abs(v);
+  for(const n of NOTAVEIS)if(Math.abs(av-n.v)<1e-9)return(v<0?'−':'')+n.h;
+  return fmt(v);
+}
+
+/* ---------- tabela de valores notáveis ---------- */
+function refAngle(absV,func){
+  const tol=1e-6;
+  let tab;
+  if(func==='sin')tab=[{v:0,ang:0,lab:'0'},{v:0.5,ang:PI/6,lab:'π/6'},{v:Math.SQRT2/2,ang:PI/4,lab:'π/4'},{v:Math.sqrt(3)/2,ang:PI/3,lab:'π/3'},{v:1,ang:PI/2,lab:'π/2'}];
+  else if(func==='cos')tab=[{v:0,ang:PI/2,lab:'π/2'},{v:0.5,ang:PI/3,lab:'π/3'},{v:Math.SQRT2/2,ang:PI/4,lab:'π/4'},{v:Math.sqrt(3)/2,ang:PI/6,lab:'π/6'},{v:1,ang:0,lab:'0'}];
+  else tab=[{v:0,ang:0,lab:'0'},{v:Math.sqrt(3)/3,ang:PI/6,lab:'π/6'},{v:1,ang:PI/4,lab:'π/4'},{v:Math.sqrt(3),ang:PI/3,lab:'π/3'}];
+  for(const e of tab)if(Math.abs(absV-e.v)<tol)return{ang:e.ang,lab:e.lab,exact:true};
+  if((func==='sin'||func==='cos')&&absV>1+tol)return null;
+  const ang=func==='sin'?Math.asin(absV):func==='cos'?Math.acos(absV):Math.atan(absV);
+  return{ang,lab:null,exact:false};
+}
+
+/* ---------- resolução ---------- */
+function norm(x,period){return ((x%period)+period)%period;}
+
+function solve(){
+  const a=state.a,b=state.b,func=state.func;
+  const steps=[];let html='';
+  const fname={sin:'sen',cos:'cos',tan:'tg'}[func];
+
+  // passo 1: isolar
+  if(a===0){
+    if(b===0)showNoSol('Com a = 0 e b = 0 a equação torna-se <b>0 = 0</b>: é uma identidade — <b>qualquer x</b> é solução.');
+    else showNoSol(`Com a = 0 e b = ${exactVal(b)}, a equação torna-se <b>${exactVal(b)} = 0</b>, o que é falso — <b>não há solução</b>.`);
+    return;
+  }
+  const k=-b/a; // f(x)=k
+  const aD=typedDisp('coefA',a); // a e b como o aluno digitou (quando válidos e no campo)
+  const bD0=typedDisp('coefB',b);
+  const bD=(bD0!==null&&bD0.charAt(0)==='−')?bD0.slice(1):bD0;
+  steps.push(['Isolar a função',`${a===1?'':(aD!==null?aD:exactVal(a))+' · '}${fname}(x) ${b===0?'':' '+(b>0?'+':'−')+' '+(bD!==null?bD:exactVal(Math.abs(b)))+' '}= 0  &nbsp;⟶&nbsp;  <b>${fname}(x) = ${exactVal(k)}</b>`]);
+
+  // passo 2: existência
+  if((func==='sin'||func==='cos')&&Math.abs(k)>1){
+    showNoSol(`Como <b>|${exactVal(k)}| &gt; 1</b> e os valores de ${fname} estão sempre entre −1 e 1, a equação <b>não tem solução</b>.`);
+    return;
+  }
+  steps.push(['Verificar existência',func==='tan'
+    ?'A tangente assume todos os valores reais, logo <b>sempre existe solução</b>.'
+    :`Como <b>|${exactVal(k)}| ≤ 1</b>, a equação <b>tem solução</b>.`]);
+
+  // passo 3: ângulo de referência
+  const ref=refAngle(Math.abs(k),func);
+  const sign=k<0?-1:1;
+  steps.push(['Ângulo de referência',ref.exact
+    ?`O valor <b>${exactVal(Math.abs(k))}</b> corresponde ao ângulo de referência <b>${ref.lab}</b> (${fmt(ref.ang*180/PI)}°).`
+    :`Para o valor <b>${exactVal(Math.abs(k))}</b>, a função inversa dá o ângulo de referência <b>${fmt(ref.ang,4)}</b> rad (${fmt(ref.ang*180/PI,2)}°).`]);
+
+  // passo 4: soluções em [0,2π) conforme quadrantes
+  let base=[];
+  if(func==='sin'){
+    // sen positivo: Q1,Q2 ; negativo: Q3,Q4
+    // picos (|k|=1) colapsam sozinhos via normalização+deduplicação:
+    //   sen x= 1 -> [π/2]; sen x=−1 -> [3π/2]
+    if(sign>0){base=[ref.ang,PI-ref.ang];}
+    else{base=[PI+ref.ang,TAU-ref.ang];}
+  }else if(func==='cos'){
+    // cos positivo: Q1,Q4 ; negativo: Q2,Q3
+    //   cos x= 1 -> [0]; cos x=−1 -> [π]
+    if(sign>0){base=[ref.ang,TAU-ref.ang];}
+    else{base=[PI-ref.ang,PI+ref.ang];}
+  }else{
+    const g=Math.atan(k);base=[norm(g,TAU),norm(g+PI,TAU)];
+  }
+  base=base.map(x=>norm(x,TAU)).sort((p,q)=>p-q)
+    .filter((x,i,arr)=>i===0||x-arr[i-1]>1e-9);
+
+  const solTxt=base.map(x=>angleStr(x)).join(' e ');
+  steps.push(['Soluções em '+(state.unit==='deg'?'[0°, 360°]':'[0, 2π]'),`As soluções básicas são <b>x = ${solTxt}</b>.`]);
+
+  // passo 5: solução geral — segue a unidade ativa e repete o período em cada família
+  const degMode=state.unit==='deg';
+  const perSC=degMode?'k·360°':'2kπ'; // período de sen/cos
+  const perT=degMode?'k·180°':'kπ';   // período de tg
+  const angGen=x=>degMode?(fmt(x*180/PI,2)+'°'):(ref.exact?piLabel(x):fmt(x,4));
+  let generalTxt;
+  if(func==='tan'){
+    const g=norm(Math.atan(k),PI); // ângulo básico em [0,π)
+    generalTxt=Math.abs(g)<1e-9
+      ?`x = ${perT},&nbsp; k ∈ ℤ`
+      :`x = ${angGen(g)} + ${perT},&nbsp; k ∈ ℤ`;
+  }else{
+    generalTxt=base.map(x=>Math.abs(x)<1e-9?`x = ${perSC}`:`x = ${angGen(x)} + ${perSC}`)
+      .join(' ou ')+`,&nbsp; k ∈ ℤ`;
+  }
+  $('general').style.display='block';
+  $('general').innerHTML='<b>Solução geral:</b><br>'+generalTxt;
+
+  // passos HTML
+  html=steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div class="t"><b>${s[0]}:</b> ${s[1]}</div></div>`).join('');
+  $('steps').innerHTML=html;
+
+  // soluções no intervalo
+  listSolutions(base,func,k,ref);
+  state.k=k;
+  draw();
+}
+
+function showNoSol(msg){
+  $('steps').innerHTML=`<div class="step"><div class="n">!</div><div class="t"><b>Sem solução:</b> ${msg}</div></div>`;
+  $('general').style.display='none';
+  $('solWrap').innerHTML='<span class="badge bad">Não existem soluções reais</span>';
+  state.solutions=[];state.k=null;draw();
+}
+
+function listSolutions(base,func,k,ref){
+  const [lo,hi]=state.interval;
+  const sols=[];
+  for(let kk=-20;kk<=20;kk++){
+    for(const b of base){
+      const x=b+kk*(func==='tan'?PI:TAU);
+      if(x>=lo-1e-9&&x<=hi+1e-9)sols.push(x);
+    }
+  }
+  sols.sort((p,q)=>p-q);
+  const uniq=sols.filter((x,i,arr)=>i===0||Math.abs(x-arr[i-1])>1e-9);
+  state.solutions=uniq;
+  if(!uniq.length){$('solWrap').innerHTML='<div class="hint">Sem soluções no intervalo escolhido.</div>';return;}
+  let rows=uniq.map((x,i)=>{
+    const rad=piLabel(x),deg=fmt(x*180/PI,2)+'°';
+    return `<tr><td>x<sub>${i+1}</sub></td><td>${state.unit==='rad'?rad:deg}</td><td>${state.unit==='rad'?deg:rad}</td></tr>`;
+  }).join('');
+  $('solWrap').innerHTML=`<table class="sol-table"><thead><tr><th>#</th><th>${state.unit==='rad'?'Radianos':'Graus'}</th><th>${state.unit==='rad'?'Graus':'Radianos'}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ---------- desenho ---------- */
+function setupCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||cv.parentElement.clientWidth;
+  // A altura lógica é lida uma única vez e guardada em data-attribute:
+  // reatribuir cv.height reflete no atributo height, o que dobraria a altura a cada desenho.
+  if(!cv.dataset.logicalH){
+    cv.dataset.logicalH=cv.getAttribute('height');
+    cv.style.height=cv.dataset.logicalH+'px'; // altura CSS explícita
+  }
+  const h=+cv.dataset.logicalH;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{ctx,w,h};
+}
+function draw(){drawGraph();drawCircle();}
+
+function drawGraph(){
+  const cv=$('graph');const{ctx,w,h}=setupCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+  const func=state.func,k=state.k;
+  const xmin=-TAU,xmax=TAU;
+  const ymax=func==='tan'?4:1.6,ymin=-ymax;
+  const X=x=>(x-xmin)/(xmax-xmin)*w;
+  const Y=y=>h-(y-ymin)/(ymax-ymin)*h;
+
+  // grade
+  ctx.strokeStyle=getCSS('--grid');ctx.lineWidth=1;ctx.beginPath();
+  for(let gx=Math.ceil(xmin/(PI/2));gx*(PI/2)<=xmax;gx++){
+    const px=X(gx*PI/2);ctx.moveTo(px,0);ctx.lineTo(px,h);
+  }
+  for(let gy=Math.ceil(ymin);gy<=ymax;gy++){const py=Y(gy);ctx.moveTo(0,py);ctx.lineTo(w,py);}
+  ctx.stroke();
+
+  // eixos
+  ctx.strokeStyle=getCSS('--line');ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.moveTo(X(0),0);ctx.lineTo(X(0),h);ctx.stroke();
+
+  // rótulos do eixo x
+  ctx.fillStyle=getCSS('--muted');ctx.font='13px system-ui';ctx.textAlign='center';
+  for(let gx=-4;gx<=4;gx++){
+    if(gx===0)continue;
+    const lab=xAxisLabel(gx);
+    const px=Math.max(16,Math.min(w-16,X(gx*PI/2))); // evita cortar nas bordas
+    ctx.fillText(lab,px,Y(0)+16);
+  }
+  ctx.textAlign='left';
+  for(let gy=Math.ceil(ymin);gy<=ymax;gy++){if(gy===0)continue;ctx.fillText(gy,X(0)+6,Y(gy)-4);}
+
+  // função (sempre desenhada)
+  ctx.strokeStyle=getCSS('--f');ctx.lineWidth=2.5;ctx.beginPath();
+  let prev=null;
+  for(let px=0;px<=w;px++){
+    const x=xmin+(px/w)*(xmax-xmin);
+    let y=fnVal(func,x);
+    if(!isFinite(y)||Math.abs(y)>50){prev=null;continue;}
+    const py=Y(Math.max(ymin,Math.min(ymax,y)));
+    if(prev===null)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    prev=py;
+  }
+  ctx.stroke();
+
+  if(k===null)return;
+
+  // linha y=k
+  ctx.strokeStyle=getCSS('--warn');ctx.lineWidth=2;ctx.setLineDash([6,5]);
+  ctx.beginPath();ctx.moveTo(0,Y(k));ctx.lineTo(w,Y(k));ctx.stroke();ctx.setLineDash([]);
+
+  // soluções
+  ctx.fillStyle=getCSS('--ok');
+  for(const x of state.solutions){
+    if(x<xmin||x>xmax)continue;
+    ctx.beginPath();ctx.arc(X(x),Y(k),5,0,TAU);ctx.fill();
+    ctx.strokeStyle=getCSS('--ink');ctx.lineWidth=1.5;ctx.stroke();
+  }
+}
+function fnVal(f,x){return f==='sin'?Math.sin(x):f==='cos'?Math.cos(x):Math.tan(x);}
+function xAxisLabel(n){ // n meias-pis => n*(π/2)
+  const map={'-4':'-2π','-3':'-3π/2','-2':'-π','-1':'-π/2','1':'π/2','2':'π','3':'3π/2','4':'2π'};
+  return map[''+n]||'';
+}
+
+function drawCircle(){
+  const cv=$('circle');const{ctx,w,h}=setupCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-34;
+  // eixos
+  ctx.strokeStyle=getCSS('--line');ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.moveTo(cx-R-16,cy);ctx.lineTo(cx+R+16,cy);ctx.moveTo(cx,cy-R-16);ctx.lineTo(cx,cy+R+16);ctx.stroke();
+  // círculo
+  ctx.strokeStyle=getCSS('--muted');ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+  // marcas 0, π/2, π, 3π/2
+  ctx.fillStyle=getCSS('--muted');ctx.font='13px system-ui';ctx.textAlign='center';
+  ctx.fillText('0',cx+R+14,cy+4);
+  ctx.fillText('π/2',cx,cy-R-8);
+  ctx.fillText('π',cx-R-16,cy+4);
+  ctx.fillText('3π/2',cx,cy+R+18);
+
+  // soluções
+  if(state.k===null||!state.solutions.length)return;
+  const seen=new Set();
+  for(const x of state.solutions){
+    const a=norm(x,TAU);const key=a.toFixed(3);
+    if(seen.has(key))continue;seen.add(key);
+    const px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
+    // raio
+    ctx.strokeStyle=getCSS('--accent2');ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.stroke();
+    // projeções
+    ctx.strokeStyle=getCSS('--accent2');ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,cy);ctx.moveTo(px,py);ctx.lineTo(cx,py);ctx.stroke();
+    ctx.setLineDash([]);
+    // arco
+    ctx.strokeStyle=getCSS('--ok');ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.arc(cx,cy,20,0,-a,true);ctx.stroke();
+    // ponto
+    ctx.fillStyle=getCSS('--ok');ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fill();
+  }
+}
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+/* ---------- UI ---------- */
+function typedDisp(id,v){ // texto como o aluno digitou, se o campo interpreta exatamente v (senão null)
+  const p=parseVal($(id).value);
+  return (p&&Math.abs(p.v-v)<1e-9)?p.txt.replace(/-/g,'−'):null;
+}
+function updatePreview(){
+  const fname={sin:'sen',cos:'cos',tan:'tg'}[state.func];
+  const aD=typedDisp('coefA',state.a);
+  const bD0=typedDisp('coefB',state.b);
+  const bD=(bD0!==null&&bD0.charAt(0)==='−')?bD0.slice(1):bD0; // valor absoluto p/ exibição
+  const aTxt=state.a===1?'':(state.a===-1?'−':'<span class="pa">'+(aD!==null?aD:exactVal(state.a))+'</span>·');
+  const bVal='<span class="pb">'+(bD!==null?bD:exactVal(Math.abs(state.b)))+'</span>';
+  const bTxt=state.b===0?'':(state.b>0?' + '+bVal:' − '+bVal);
+  $('eqPreview').innerHTML=`${aTxt}${fname}(x)${bTxt} = 0`;
+}
+function setFunc(f){state.func=f;[...$('funcSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.f===f));updatePreview();}
+function setUnit(u){state.unit=u;[...$('unitSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.u===u));if(state.k!==null)refreshList();}
+function refreshList(){ // re-render tabelas com nova unidade
+  // reconstruir rapidamente
+  solve();
+}
+function parseInterval(){
+  const[lo,hi]=$('interval').value.split(',').map(s=>{
+    if(s==='pi')return PI;if(s==='2pi')return TAU;if(s==='4pi')return 4*PI;if(s==='-pi')return -PI;return parseFloat(s);
+  });
+  state.interval=[lo,hi];
+}
+
+const PRESETS=[
+  {label:'sen x = 1/2',f:'sin',a:1,b:-0.5,bTxt:'-1/2'},
+  {label:'cos x = √2/2',f:'cos',a:1,b:-Math.SQRT2/2,bTxt:'-√2/2'},
+  {label:'tg x = √3',f:'tan',a:1,b:-Math.sqrt(3),bTxt:'-√3'},
+  {label:'2·sen x − 1 = 0',f:'sin',a:2,b:-1,bTxt:'-1'},
+  {label:'2·cos x + √2 = 0',f:'cos',a:2,b:Math.SQRT2,bTxt:'√2'},
+  {label:'sen x = −1/2',f:'sin',a:1,b:0.5,bTxt:'1/2'},
+  {label:'cos x = −√3/2',f:'cos',a:1,b:Math.sqrt(3)/2,bTxt:'√3/2'},
+  {label:'tg x − 1 = 0',f:'tan',a:1,b:-1,bTxt:'-1'},
+];
+function buildPresets(){
+  $('presets').innerHTML=PRESETS.map((p,i)=>`<span class="chip" data-i="${i}">${p.label}</span>`).join('');
+  [...$('presets').children].forEach(ch=>ch.addEventListener('click',()=>{
+    const p=PRESETS[+ch.dataset.i];
+    setFunc(p.f);state.a=p.a;state.b=p.b;
+    $('coefA').value=(''+p.a);$('coefB').value=(p.bTxt!==undefined?p.bTxt:''+roundNice(p.b));
+    updatePreview();solve();
+  }));
+}
+function roundNice(x){const r=Math.round(x*10000)/10000;return r;}
+
+function readInputs(){
+  const pa=parseVal($('coefA').value),pb=parseVal($('coefB').value);
+  if(!pa){alert('Coeficiente "a" inválido. Exemplos: 2, 1/2, √3, 2√3/3, raiz(2)/2.');return false;}
+  if($('coefB').value.trim()!==''&&!pb){alert('Termo constante "b" inválido. Exemplos: 1, √3/2, 2√3, -0.5.');return false;}
+  state.a=pa.v;state.b=pb?pb.v:0;
+  parseInterval();
+  return true;
+}
+
+/* ---------- init ---------- */
+$('funcSeg').addEventListener('click',e=>{if(e.target.dataset.f)setFunc(e.target.dataset.f);});
+$('unitSeg').addEventListener('click',e=>{if(e.target.dataset.u)setUnit(e.target.dataset.u);});
+$('interval').addEventListener('change',()=>{parseInterval();if($('coefA').value!=='')solve();});
+$('solveBtn').addEventListener('click',()=>{if(readInputs()){updatePreview();solve();}});
+[$('coefA'),$('coefB')].forEach(el=>{
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&readInputs()){updatePreview();solve();}});
+  el.addEventListener('input',()=>{ // prévia ao vivo enquanto digita; nunca lança erro em valor intermediário
+    const av=$('coefA').value,bv=$('coefB').value;
+    const A=parseVal(av),B=parseVal(bv);
+    if(A)state.a=A.v;                    // a vazio/incompleto: mantém o último válido
+    if(B)state.b=B.v;
+    else if(bv.trim()==='')state.b=0;    // b vazio conta como 0
+    updatePreview();
+  });
+});
+const DEFVAL={coefA:'1',coefB:'0'}; // valores padrão (aluno ainda não editou)
+const caretRec={coefA:{focused:false,s:0,e:0,selectOnUp:false},coefB:{focused:false,s:0,e:0,selectOnUp:false}};
+['coefA','coefB'].forEach(id=>{
+  const el=$(id),rec=caretRec[id];
+  const sync=()=>{ // guarda cursor/seleção antes do clique (o mousedown no botão tira o foco do campo)
+    rec.s=el.selectionStart==null?el.value.length:el.selectionStart;
+    rec.e=el.selectionEnd==null?rec.s:el.selectionEnd;
+  };
+  el.addEventListener('focus',()=>{
+    rec.focused=true;
+    if(el.value===DEFVAL[id]){ // (d) padrão → seleciona tudo (Tab entra já com tudo selecionado)
+      if(el.setSelectionRange)el.setSelectionRange(0,el.value.length);
+      rec.selectOnUp=true; // Safari posiciona o cursor DEPOIS do focus e desfaz a seleção: refaça no mouseup
+    }else rec.selectOnUp=false;
+    sync();
+  });
+  el.addEventListener('mouseup',e=>{ // primeiro clique no valor padrão: seleciona tudo de novo (Safari)
+    if(!rec.selectOnUp)return;
+    rec.selectOnUp=false;
+    if(el.value!==DEFVAL[id])return; // valor mudou desde o focus (ex.: digitou após Tab) → clique normal
+    e.preventDefault();
+    if(el.select)el.select();else if(el.setSelectionRange)el.setSelectionRange(0,el.value.length);
+    sync();
+  });
+  el.addEventListener('blur',sync); // não perde o saber que estava em foco: só salva o cursor
+  el.addEventListener('select',sync);
+  el.addEventListener('input',sync);
+});
+function insertSqrt(id){ // botão √: substitui o padrão, insere no fim se nunca focado, nunca dois √ seguidos
+  const el=$(id),rec=caretRec[id],val=el.value;
+  const allSel=val.length>0&&rec.s===0&&rec.e===val.length;
+  let p;
+  if(val===DEFVAL[id]||allSel){ // (a) valor padrão ou seleção total → substitui o conteúdo
+    el.value='√';
+    p=1;
+  }else{
+    const s=Math.min(rec.focused?rec.s:val.length,val.length); // (b) não estava em foco → fim do texto
+    if(s>0&&val.charAt(s-1)==='√'){ // (c) nunca logo depois de outro √ → ignora o clique
+      el.focus();
+      if(el.setSelectionRange)el.setSelectionRange(s,s);
+      return;
+    }
+    const e=Math.max(s,rec.e);
+    el.value=val.slice(0,s)+'√'+val.slice(e);
+    p=s+1;
+  }
+  el.focus();
+  if(el.setSelectionRange)el.setSelectionRange(p,p); // cursor logo após o √
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+$('sqrtA').addEventListener('click',()=>insertSqrt('coefA'));
+$('sqrtB').addEventListener('click',()=>insertSqrt('coefB'));
+window.addEventListener('resize',draw);
+if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',draw);}
+
+buildPresets();updatePreview();
+// estado inicial
+state.a=1;state.b=0;parseInterval();solve();
+</script>
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Vídeo de demonstração">
+ <div class="vbox"><button type="button" class="vx" id="vclose">Fechar ✕</button>
+ <video id="vplayer" controls preload="none" playsinline poster="videos/equacoes-trigonometricas.jpg"><source src="videos/equacoes-trigonometricas.mp4" type="video/mp4"><track kind="subtitles" srclang="pt-BR" label="Português" src="videos/equacoes-trigonometricas.vtt"></video>
+ <div class="vnote">Legenda opcional: botão CC do vídeo. Narração com a voz de Marcelo Rovai, clonada com OmniVoice.</div></div>
+</div>
+<script>
+(function () {
+  var m = document.getElementById("vmodal"), v = document.getElementById("vplayer");
+  function abrir() { m.classList.add("on"); v.play().catch(function () {}); }
+  function fechar() { v.pause(); m.classList.remove("on"); }
+  document.getElementById("vopen").addEventListener("click", abrir);
+  document.getElementById("vclose").addEventListener("click", fechar);
+  m.addEventListener("click", function (e) { if (e.target === m) fechar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.classList.contains("on")) fechar(); });
+})();
+</script>
+</body>
+</html>
