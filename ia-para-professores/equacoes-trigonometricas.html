@@ -478,7 +478,8 @@ function drawGraph(){
   const cv=$('graph');const{ctx,w,h}=setupCanvas(cv);
   ctx.clearRect(0,0,w,h);
   const func=state.func,k=state.k;
-  const xmin=-TAU,xmax=TAU;
+  const xmin=-TAU;let xmax=TAU;
+  if(state.k!==null&&state.solutions.length){const hi=state.solutions[state.solutions.length-1];if(hi>xmax)xmax=hi+PI/2;} // estende o eixo x para caber todas as soluções do intervalo
   const ymax=func==='tan'?4:1.6,ymin=-ymax;
   const X=x=>(x-xmin)/(xmax-xmin)*w;
   const Y=y=>h-(y-ymin)/(ymax-ymin)*h;
@@ -497,7 +498,7 @@ function drawGraph(){
 
   // rótulos do eixo x
   ctx.fillStyle=getCSS('--muted');ctx.font='13px system-ui';ctx.textAlign='center';
-  for(let gx=-4;gx<=4;gx++){
+  for(let gx=Math.ceil(xmin/(PI/2));gx*(PI/2)<=xmax;gx++){
     if(gx===0)continue;
     const lab=xAxisLabel(gx);
     const px=Math.max(16,Math.min(w-16,X(gx*PI/2))); // evita cortar nas bordas
@@ -535,8 +536,10 @@ function drawGraph(){
 }
 function fnVal(f,x){return f==='sin'?Math.sin(x):f==='cos'?Math.cos(x):Math.tan(x);}
 function xAxisLabel(n){ // n meias-pis => n*(π/2)
-  const map={'-4':'-2π','-3':'-3π/2','-2':'-π','-1':'-π/2','1':'π/2','2':'π','3':'3π/2','4':'2π'};
-  return map[''+n]||'';
+  if(n===0)return '';
+  const s=n<0?'−':'';const m=Math.abs(n);
+  if(m%2===0){const q=m/2;return s+(q===1?'π':q+'π');}
+  return s+m+'π/2';
 }
 
 function drawCircle(){
