@@ -107,6 +107,13 @@
   .grid.grid-4{grid-template-columns:repeat(4,1fr)}
   .grid.grid-2{grid-template-columns:repeat(2,1fr)}
   #verne .grid{margin-top:26px}
+  #livro .ph{aspect-ratio:auto;height:610px}
+  #livro .factcard{display:flex;flex-direction:column}
+  #livro .factcard ul{margin:0 0 16px}
+  #livro .livro-quote{margin:0 0 6px;font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.55;color:var(--ink)}
+  #livro .livro-qcite{margin:0 0 16px;font-size:13px;color:var(--ink2)}
+  #livro .bookbtn{align-self:flex-start;margin-top:auto}
+  #livro .livro-src{margin:14px 0 0;font-size:13.5px;color:var(--ink2)}
   .factcard p{margin:0 0 16px;font-size:15.5px;color:var(--ink2)}
   .bookbtn{display:inline-block;font-family:var(--ui);font-weight:700;font-size:15px;text-decoration:none;background:var(--brass2);color:var(--ink);padding:11px 22px;border-radius:10px;box-shadow:0 6px 18px var(--shadow);transition:transform .15s,background .15s}
   .bookbtn:hover{transform:translateY(-2px);background:var(--brass3)}
@@ -532,6 +539,31 @@
   </div>
 </section>
 
+<!-- ══════════ O LIVRO · MEUS BALÕES ══════════ -->
+<section id="livro">
+  <div class="wrap">
+    <p class="kicker rv" data-i18n="livro.kicker">A palavra do próprio Dumont</p>
+    <h2 class="sec rv" data-i18n="livro.title">Meus Balões ("Dans l'air")</h2>
+    <p class="lede rv" data-i18n="livro.lede">Em 1904, em Paris, Santos-Dumont publicou "Dans l'air" — a história de como nasceu, testou e voou cada um de seus balões-dirigíveis. Chegou ao português como "Meus Balões" (1938): a autobiografia reúne croquis das aeronaves, fotos históricas e a visão do próprio inventor sobre a aviação.</p>
+    <div class="man-grid">
+      <figure class="photo-card rv"><div class="ph" data-full="photos/meus-baloes-capa.jpg" data-cap="cap.bookcover"><img src="photos/meus-baloes-capa.jpg" alt="Capa do livro Meus Balões, edição das Edições do Senado Federal" loading="lazy"></div><figcaption data-i18n="cap.bookcover"><b>A capa</b>Edição das Edições do Senado Federal (vol. 198) — com fotografias históricas da carreira do inventor.</figcaption></figure>
+      <aside class="factcard rv">
+        <h3 data-i18n="livro.card.t">O livro</h3>
+        <ul>
+          <li data-i18n="livro.card.1"><b>Original:</b> "Dans l'air" · Paris, 1904</li>
+          <li data-i18n="livro.card.2"><b>Em português:</b> "Meus Balões" · tradução de A. de Miranda Santos</li>
+          <li data-i18n="livro.card.3"><b>Mais de 340 páginas</b> · croquis das aeronaves, fotografias, retratos e desenhos</li>
+          <li data-i18n="livro.card.4"><b>Edição digital:</b> Edições do Senado Federal, vol. 198 · licença CC BY-NC-SA 3.0</li>
+        </ul>
+        <blockquote class="livro-quote" data-i18n="livro.quote">“Será que os homens não poderão inventar um navio para navegar no céu?”</blockquote>
+        <p class="livro-qcite" data-i18n="livro.qcite">— o menino Luís, em “Introdução em forma de fábula”, de <i>Meus Balões</i></p>
+        <a class="bookbtn" href="001068972_Meus_baloes.pdf" download data-i18n="livro.card.b">Baixar o PDF (56 MB) ↗</a>
+        <p class="livro-src" data-i18n="livro.src"><a href="https://www2.senado.leg.br/bdsf/handle/id/530469" target="_blank" rel="noopener">Ver a página do livro na Biblioteca Digital do Senado Federal ↗</a></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════ VIDEO ══════════ -->
 <section id="video">
   <div class="wrap">
@@ -580,8 +612,8 @@
   <div class="wrap">
     <p class="kicker rv" data-i18n="verne.kicker">Verne sonhou · Dumont voou</p>
     <h2 class="sec rv" data-i18n="verne.title">As Viagens extraordinárias, em sites interativos</h2>
-    <p class="lede rv" data-i18n="verne.lede">Décadas antes de o 14-Bis decolar, Jules Verne imaginava navegadores dos oceanos e passageiros da Lua — e seus romances seguem viajando em sites interativos do Prof. Marcelo Rovai (MJRoBot): livro on-line, audiolivro, simulador 3D e vídeo narrado, em português e em inglês. E, para ouvir as palavras do próprio Dumont, sua memória <i>Meus Balões</i> ("Dans l'air") — PDF integral gratuito (Creative Commons) na Biblioteca Digital do Senado Federal.</p>
-    <div class="grid">
+    <p class="lede rv" data-i18n="verne.lede">Décadas antes de o 14-Bis decolar, Jules Verne imaginava navegadores dos oceanos e passageiros da Lua — e seus romances seguem viajando em sites interativos do Prof. Marcelo Rovai (MJRoBot): livro on-line, audiolivro, simulador 3D e vídeo narrado, em português e em inglês.</p>
+    <div class="grid grid-2">
       <article class="factcard rv">
         <h3 data-i18n="verne.b1.t"><i>Vinte Mil Léguas Submarinas</i></h3>
         <p data-i18n="verne.b1.p">O Nautilus, o capitão Nemo e os mistérios do oceano, com as gravuras de Neuville e Riou: livro on-line, audiolivro, modelo 3D do submarino com painel de física e vídeo narrado.</p>
@@ -591,11 +623,6 @@
         <h3 data-i18n="verne.b2.t"><i>Da Terra à Lua</i></h3>
         <p data-i18n="verne.b2.p">O projétil, a Columbiad e a viagem à Lua, com as gravuras de Montaut: livro on-line, audiolivro, simulador 3D do canhão e vídeo narrado.</p>
         <a class="bookbtn" href="https://mjrovai.github.io/Da-Terra-a-Lua/" data-href-pt="https://mjrovai.github.io/Da-Terra-a-Lua/" data-href-en="https://mjrovai.github.io/Da-Terra-a-Lua/en/" data-i18n="verne.b2.b">Conhecer o site ↗</a>
-      </article>
-      <article class="factcard rv">
-        <h3 data-i18n="verne.b3.t"><i>Meus Balões</i> ("Dans l'air")</h3>
-        <p data-i18n="verne.b3.p">A autobiografia do próprio Santos-Dumont: o planejamento, os testes e as viagens de seus balões-dirigíveis, com croquis de cada aeronave e fotos históricas de decolagens. PDF integral (Creative Commons BY-NC-SA 3.0) na <a href="https://www2.senado.leg.br/bdsf/handle/id/530469" target="_blank" rel="noopener">Biblioteca Digital do Senado Federal</a>.</p>
-        <a class="bookbtn" href="001068972_Meus_baloes.pdf" download data-i18n="verne.b3.b">Baixar o PDF ↗</a>
       </article>
     </div>
   </div>
@@ -788,16 +815,26 @@
     'leg.src':'<b>Sources:</b> <a href="https://www.embraer.com/ozires-silva/en" target="_blank" rel="noopener">Ozires Silva — Embraer ↗</a> · <a href="https://cporaersj.dcta.mil.br/images/2024/banners/opusculo_montenegro.pdf" target="_blank" rel="noopener">Montenegro, Patron of Aeronautical Engineering — INCAER ↗</a> · <a href="https://aeromagazine.uol.com.br/artigo/conheca-o-brigadeiro-por-tras-da-criacao-do-ita.html" target="_blank" rel="noopener">The brigadier behind the creation of ITA — Aero Magazine ↗</a> · <a href="https://www.icas.org/icas_archive/ICAS2018/data/papers/ICAS2018_0089_paper.pdf" target="_blank" rel="noopener">Brandão, “The Santos-Dumont Legacy to Aeronautics”, ITA, ICAS 2018 ↗</a>.',
     'verne.kicker':'Verne dreamed it · Dumont flew it',
     'verne.title':'The Extraordinary Voyages, as interactive sites',
-    'verne.lede':'Decades before the 14-Bis took off, Jules Verne imagined ocean navigators and Moon passengers — and his novels keep travelling as interactive sites by Prof. Marcelo Rovai (MJRoBot): online book, audiobook, 3D simulator, and narrated video, in Portuguese and in English. And, in Dumont’s own words, his memoir <i>Meus Balões</i> ("Dans l’air") — a free full PDF (Creative Commons) at the Brazilian Senate Digital Library.',
+    'verne.lede':'Decades before the 14-Bis took off, Jules Verne imagined ocean navigators and Moon passengers — and his novels keep travelling as interactive sites by Prof. Marcelo Rovai (MJRoBot): online book, audiobook, 3D simulator, and narrated video, in Portuguese and in English.',
     'verne.b1.t':'<i>Twenty Thousand Leagues Under the Sea</i>',
     'verne.b1.p':'The Nautilus, Captain Nemo, and the mysteries of the ocean, with the Neuville and Riou engravings: online book, audiobook, 3D model of the submarine with a physics panel, and narrated video.',
     'verne.b1.b':'Visit the site ↗',
     'verne.b2.t':'<i>From the Earth to the Moon</i>',
     'verne.b2.p':'The projectile, the Columbiad, and the journey to the Moon, with the Montaut engravings: online book, audiobook, 3D cannon simulator, and narrated video.',
     'verne.b2.b':'Visit the site ↗',
-    'verne.b3.t':'<i>Meus Balões</i> ("Dans l’air")',
-    'verne.b3.p':'Santos-Dumont’s own memoir: how he planned, tested, and flew his dirigible balloons, with sketches of every airship and historical photos of takeoffs. Full PDF (Creative Commons BY-NC-SA 3.0) at the <a href="https://www2.senado.leg.br/bdsf/handle/id/530469" target="_blank" rel="noopener">Brazilian Senate Digital Library</a>.',
-    'verne.b3.b':'Download the PDF ↗',
+    'livro.kicker':'In Dumont’s own words',
+    'livro.title':'Meus Balões ("Dans l’air")',
+    'livro.lede':'In 1904, in Paris, Santos-Dumont published "Dans l’air" — the story of how each of his dirigible balloons was conceived, tested, and flown. It reached Portuguese as "Meus Balões" (1938): the memoir gathers sketches of the aircraft, historical photographs, and the inventor’s own vision of aviation.',
+    'cap.bookcover':'<b>The cover</b>Edition of the Edições do Senado Federal (vol. 198) — with historical photographs of the inventor’s career.',
+    'livro.card.t':'The book',
+    'livro.card.1':'<b>Original:</b> "Dans l’air" · Paris, 1904',
+    'livro.card.2':'<b>In Portuguese:</b> "Meus Balões" · translation by A. de Miranda Santos',
+    'livro.card.3':'<b>More than 340 pages</b> · airship sketches, photographs, portraits, and drawings',
+    'livro.card.4':'<b>Digital edition:</b> Edições do Senado Federal, vol. 198 · CC BY-NC-SA 3.0 license',
+    'livro.quote':'"Could not men someday invent a ship to sail the sky?"',
+    'livro.qcite':'— the boy Luís, in "Introduction in the form of a fable", from <i>Meus Balões</i>',
+    'livro.card.b':'Download the PDF (56 MB) ↗',
+    'livro.src':'<a href="https://www2.senado.leg.br/bdsf/handle/id/530469" target="_blank" rel="noopener">See the book’s page at the Brazilian Senate Digital Library ↗</a>',
   };
 
   const root = document.documentElement;
