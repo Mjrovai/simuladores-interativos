@@ -105,6 +105,11 @@
   .craft-group .gnote{font-size:15px;color:var(--ink2);margin:0 0 16px;max-width:760px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .grid.grid-4{grid-template-columns:repeat(4,1fr)}
+  .grid.grid-2{grid-template-columns:repeat(2,1fr)}
+  #verne .grid{margin-top:26px}
+  .factcard p{margin:0 0 16px;font-size:15.5px;color:var(--ink2)}
+  .bookbtn{display:inline-block;font-family:var(--ui);font-weight:700;font-size:15px;text-decoration:none;background:var(--brass2);color:var(--ink);padding:11px 22px;border-radius:10px;box-shadow:0 6px 18px var(--shadow);transition:transform .15s,background .15s}
+  .bookbtn:hover{transform:translateY(-2px);background:var(--brass3)}
   .intro-fig{margin:0 0 18px}
   .intro-fig .ph{aspect-ratio:3/2}
   .sig-note{margin-top:14px;padding:16px 18px;background:var(--card);border-left:4px solid var(--brass);border-radius:0 10px 10px 0}
@@ -226,8 +231,17 @@
     body{font-size:16px}
     .grid{grid-template-columns:1fr}
     .grid.grid-4{grid-template-columns:1fr}
+    .grid.grid-2{grid-template-columns:1fr}
     .hero{min-height:54vh}
     section{padding:42px 0}
+    .nav-in{gap:8px;padding:10px 14px}
+    .nav-brand{font-size:13px}
+    .nav-brand b{display:none}
+    .nav a.navlink.fly{font-size:12px;padding:5px 9px}
+  }
+  @media (max-width:360px){
+    .nav-in{gap:6px;padding:10px}
+    .nav a.navlink.fly{font-size:11.5px;padding:5px 7px}
   }
 </style>
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
@@ -561,6 +575,27 @@
   </div>
 </section>
 
+<!-- ══════════ VERNE · OBRAS INTERATIVAS ══════════ -->
+<section id="verne">
+  <div class="wrap">
+    <p class="kicker rv" data-i18n="verne.kicker">Verne sonhou · Dumont voou</p>
+    <h2 class="sec rv" data-i18n="verne.title">As Viagens extraordinárias, em sites interativos</h2>
+    <p class="lede rv" data-i18n="verne.lede">Décadas antes de o 14-Bis decolar, Jules Verne imaginava navegadores dos oceanos e passageiros da Lua — e seus romances seguem viajando em sites interativos do Prof. Marcelo Rovai (MJRoBot): livro on-line, audiolivro, simulador 3D e vídeo narrado, em português e em inglês.</p>
+    <div class="grid grid-2">
+      <article class="factcard rv">
+        <h3 data-i18n="verne.b1.t"><i>Vinte Mil Léguas Submarinas</i></h3>
+        <p data-i18n="verne.b1.p">O Nautilus, o capitão Nemo e os mistérios do oceano, com as gravuras de Neuville e Riou: livro on-line, audiolivro, modelo 3D do submarino com painel de física e vídeo narrado.</p>
+        <a class="bookbtn" href="https://mjrovai.github.io/Vinte-Mil-Leguas/" data-href-pt="https://mjrovai.github.io/Vinte-Mil-Leguas/" data-href-en="https://mjrovai.github.io/Vinte-Mil-Leguas/en/" data-i18n="verne.b1.b">Conhecer o site ↗</a>
+      </article>
+      <article class="factcard rv">
+        <h3 data-i18n="verne.b2.t"><i>Da Terra à Lua</i></h3>
+        <p data-i18n="verne.b2.p">O projétil, a Columbiad e a viagem à Lua, com as gravuras de Montaut: livro on-line, audiolivro, simulador 3D do canhão e vídeo narrado.</p>
+        <a class="bookbtn" href="https://mjrovai.github.io/Da-Terra-a-Lua/" data-href-pt="https://mjrovai.github.io/Da-Terra-a-Lua/" data-href-en="https://mjrovai.github.io/Da-Terra-a-Lua/en/" data-i18n="verne.b2.b">Conhecer o site ↗</a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════ CTA ══════════ -->
 <section class="cta" id="fly">
   <div class="wrap rv">
@@ -746,6 +781,15 @@
     'leg.story':'Montenegro recommended Ozires to the Aircraft Department of the CTA. There he led the IPD-6504 project; its prototype, the Bandeirante, flew on 22 October 1968. On 19 August 1969, Decree 770 created Embraer to build it — with Ozires as its first managing director.',
     'leg.close':'There is a fine symmetry in the patrons: Santos-Dumont is the Patron of Brazilian Aeronautics (Law 7,243/1984); Montenegro, the Patron of Aeronautical Engineering. The pioneer who opened the path and the educator who structured it — and, between them, the generation that built the industry. At INCAER, Montenegro’s chair has Santos-Dumont as its patron: the lineage, literally, sits at the same table.',
     'leg.src':'<b>Sources:</b> <a href="https://www.embraer.com/ozires-silva/en" target="_blank" rel="noopener">Ozires Silva — Embraer ↗</a> · <a href="https://cporaersj.dcta.mil.br/images/2024/banners/opusculo_montenegro.pdf" target="_blank" rel="noopener">Montenegro, Patron of Aeronautical Engineering — INCAER ↗</a> · <a href="https://aeromagazine.uol.com.br/artigo/conheca-o-brigadeiro-por-tras-da-criacao-do-ita.html" target="_blank" rel="noopener">The brigadier behind the creation of ITA — Aero Magazine ↗</a> · <a href="https://www.icas.org/icas_archive/ICAS2018/data/papers/ICAS2018_0089_paper.pdf" target="_blank" rel="noopener">Brandão, “The Santos-Dumont Legacy to Aeronautics”, ITA, ICAS 2018 ↗</a>.',
+    'verne.kicker':'Verne dreamed it · Dumont flew it',
+    'verne.title':'The Extraordinary Voyages, as interactive sites',
+    'verne.lede':'Decades before the 14-Bis took off, Jules Verne imagined ocean navigators and Moon passengers — and his novels keep travelling as interactive sites by Prof. Marcelo Rovai (MJRoBot): online book, audiobook, 3D simulator, and narrated video, in Portuguese and in English.',
+    'verne.b1.t':'<i>Twenty Thousand Leagues Under the Sea</i>',
+    'verne.b1.p':'The Nautilus, Captain Nemo, and the mysteries of the ocean, with the Neuville and Riou engravings: online book, audiobook, 3D model of the submarine with a physics panel, and narrated video.',
+    'verne.b1.b':'Visit the site ↗',
+    'verne.b2.t':'<i>From the Earth to the Moon</i>',
+    'verne.b2.p':'The projectile, the Columbiad, and the journey to the Moon, with the Montaut engravings: online book, audiobook, 3D cannon simulator, and narrated video.',
+    'verne.b2.b':'Visit the site ↗',
   };
 
   const root = document.documentElement;
@@ -761,6 +805,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const k = el.dataset.i18n; if (k in d) el.innerHTML = d[k];
     });
+    document.querySelectorAll('a[data-href-pt]').forEach(a => { a.href = (lang === 'en') ? a.dataset.hrefEn : a.dataset.hrefPt; });
     document.title = TITLES[lang];
     root.setAttribute('lang', lang === 'en' ? 'en' : 'pt-BR');
     root.setAttribute('data-lang', lang);
