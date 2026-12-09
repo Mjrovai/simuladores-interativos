@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA na Engenharia</title>
+<style>
+:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#1B2029;--muted:#5B6270;--line:#DDD6C8;--accent:#9A4F1F;--teal:#138D90}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A21;--card:#1F242D;--ink:#F1EEE7;--muted:#9AA1AD;--line:#343B47;--accent:#E08A55;--teal:#4FC3C6}}
+:root[data-theme="dark"]{--bg:#161A21;--card:#1F242D;--ink:#F1EEE7;--muted:#9AA1AD;--line:#343B47;--accent:#E08A55;--teal:#4FC3C6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 16px 48px}
+h1,h2{font-family:Cambria,Georgia,serif;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+.sub{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--teal);font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:2px 0 6px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+.dl a{display:inline-block;padding:9px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
+.dl a:hover{background:var(--accent);color:var(--card)}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent)}
+a.card.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+a.card.big img{width:100%;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:700px){a.card.big{grid-template-columns:1fr}}
+a.card h2{font-size:24px;margin:6px 0}
+a.card p{margin:0;font-size:16px}
+.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+footer{margin-top:32px;font-size:14px;color:var(--muted)}
+footer a,p a{color:var(--accent)}
+h2.sec{font-size:30px;margin:44px 0 0}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.prompt pre{white-space:pre-wrap;word-wrap:break-word;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin:12px 0 0}
+.prompt .hint{font-size:15px;margin:12px 0 0}
+.prompt button{font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:6px 14px;cursor:pointer}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:20px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0}
+.vid video,.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+.vid figcaption{font-size:16px;margin-top:10px;color:var(--muted)}
+.vid figcaption b{color:var(--ink)}
+.vid figcaption a{color:var(--accent)}
+.ideas{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.ideas li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:16px;color:var(--muted)}
+.ideas b{color:var(--ink)}
+.ideas .hw{float:right;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal);margin-left:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">UNIFEI · ISEE · Sistemas Elétricos e Energia</div>
+  <h1>IA na Engenharia</h1>
+  <div class="sub">do chat ao chip</div>
+  <p>Material da palestra para estudantes de Engenharia Elétrica: como a inteligência artificial funciona por dentro, como usar bem (e mal), o que muda quando ela sai da nuvem e vai para um microcontrolador, e um estudo de caso com um motor de indução. As demonstrações rodam no navegador, sem instalação, inclusive no celular.</p>
+  <div class="dl"><a href="ia-na-engenharia-eletrica-slides.pdf" download>⬇ Slides da palestra (PDF, 4 MB)</a><a href="https://mjrovai.github.io/motor-fault-bench/demo/" target="_blank" rel="noopener">▶ Abrir o Motor Fault Bench</a></div>
+
+  <h2 class="sec">Demonstrações</h2>
+  <div class="cards">
+    <a class="card big" href="https://mjrovai.github.io/motor-fault-bench/demo/" target="_blank" rel="noopener"><img src="motor-fault-bench.png" alt="Tela do Motor Fault Bench: o desenho da bancada com o motor, o inversor, os sensores e o freio, ao lado dos controles de falha, rotação e carga" loading="lazy"><span><span class="tag">Estudo de caso · máquinas elétricas</span><h2>Motor Fault Bench</h2><p>Um motor de indução trifásico com 24 condições de falha. Escolha a falha, mude rotação e carga, ouça o acelerômetro e veja uma rede neural fazer o diagnóstico janela por janela. Os sinais são sintéticos, calibrados contra as gravações reais do dataset MCC5-THU. A interface está em inglês.</p></span></a>
+    <a class="card" href="../ia-para-professores/ensine-a-maquina.html"><span class="tag">O que é machine learning</span><h2>Ensine a Máquina</h2><p>A máquina aprende com exemplos e erra exatamente onde os dados não chegaram. Viés de dados na prática.</p></a>
+    <a class="card" href="../ia-para-professores/proxima-palavra.html"><span class="tag">O que é um LLM</span><h2>Próxima Palavra</h2><p>Um "mini-ChatGPT" que prevê a próxima palavra. Cole um capítulo de Máquinas Elétricas e treine de novo.</p></a>
+    <a class="card" href="../apps/transformer-lab/"><span class="tag">Para ir mais fundo</span><h2>Transformer Lab</h2><p>Um GPT de 198 mil parâmetros treinado do zero: abra as cabeças de atenção e veja a distribuição do próximo token. Em inglês.</p></a>
+    <a class="card" href="../apps/deep-learning/"><span class="tag">Para ir mais fundo</span><h2>Deep Learning</h2><p>Neurônio, funções de ativação e backpropagation, com treino de XOR ao vivo e a fronteira de decisão desenhada no plano.</p></a>
+    <a class="card" href="../apps/lissajous/"><span class="tag">Sinais</span><h2>Osciloscópio</h2><p>Modo X-Y com fósforo: duas frequências, fase e persistência do traço, para entender as figuras de Lissajous.</p></a>
+  </div>
+
+  <h2 class="sec">Vídeos</h2>
+  <p>Uma volta narrada por cada demonstração. Nos vídeos curtos, a legenda é opcional: ative no menu do vídeo (CC).</p>
+  <div class="videos">
+    <figure class="vid"><iframe src="https://www.youtube-nocookie.com/embed/2vUh7pQFEc8" title="Motor Fault Bench: tour em português" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><figcaption><b>Motor Fault Bench</b> · cerca de 3,5 min · <a href="https://youtu.be/jorHDUbYk0g" target="_blank" rel="noopener">versão em inglês</a></figcaption></figure>
+    <figure class="vid"><video controls preload="none" playsinline poster="../ia-para-professores/videos/ensine-a-maquina.jpg"><source src="../ia-para-professores/videos/ensine-a-maquina.mp4" type="video/mp4"><track kind="subtitles" srclang="pt-BR" label="Português" src="../ia-para-professores/videos/ensine-a-maquina.vtt"></video><figcaption><b>Ensine a Máquina</b> · 2 min 47 s · <a href="../ia-para-professores/ensine-a-maquina.html">abrir o simulador</a></figcaption></figure>
+    <figure class="vid"><video controls preload="none" playsinline poster="../ia-para-professores/videos/proxima-palavra.jpg"><source src="../ia-para-professores/videos/proxima-palavra.mp4" type="video/mp4"><track kind="subtitles" srclang="pt-BR" label="Português" src="../ia-para-professores/videos/proxima-palavra.vtt"></video><figcaption><b>Próxima Palavra</b> · 2 min 8 s · <a href="../ia-para-professores/proxima-palavra.html">abrir o simulador</a></figcaption></figure>
+  </div>
+
+  <h2 class="sec">Pedidos para copiar</h2>
+  <p>Funcionam no ChatGPT, no Gemini, no DeepSeek ou no Claude, inclusive nas versões gratuitas. Troque o que está entre colchetes.</p>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">Um revisor que mostra a conta</span><button type="button" data-copy="p-rev">Copiar</button></div>
+<pre id="p-rev">Você é um engenheiro eletricista revisor. [Motor de indução trifásico, 2,2 kW, 380 V, 60 Hz, 4 polos, escorregamento nominal de 4%.]
+
+[Calcule a velocidade e o torque nominais.] Antes de calcular, liste as hipóteses. Use unidades SI em todas as passagens e mostre a dedução.
+
+No fim, proponha uma verificação independente do resultado. Se não tiver certeza de algum valor, diga que não sabe.</pre>
+    <p class="hint">Dê sempre os números do seu caso: sem eles, a IA preenche com um caso "típico" e não avisa. Para conferir este exemplo: a velocidade síncrona é 1800 rpm, a do rotor fica em torno de 1728 rpm, e o torque nominal, potência dividida pela velocidade angular, dá cerca de 12 N·m.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">Um tutor que pergunta em vez de responder</span><button type="button" data-copy="p-tutor">Copiar</button></div>
+<pre id="p-tutor">Você é meu tutor de [Circuitos Elétricos II]. Nunca me dê a resposta final, mesmo que eu peça. Faça uma pergunta de cada vez para me ajudar a chegar sozinho à resposta. Se eu errar, não corrija diretamente: pergunte algo que me faça perceber o erro. Quando eu acertar, peça que eu explique com minhas palavras por que está certo.</pre>
+    <p class="hint">Cole no início da conversa e depois mande o enunciado do exercício.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">Ache o meu erro</span><button type="button" data-copy="p-erro">Copiar</button></div>
+<pre id="p-erro">Resolvi o exercício abaixo e cheguei a [resposta]. Não me dê a resolução. Diga apenas se o resultado está certo e, se não estiver, em qual passo está o primeiro erro e que pergunta eu deveria me fazer para encontrá-lo.
+
+[Enunciado]
+[Minha resolução, passo a passo]</pre>
+    <p class="hint">Resolva primeiro, sozinho. A IA vira um corretor, não um gabarito.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">Um simulador da sua disciplina</span><button type="button" data-copy="p-sim">Copiar</button></div>
+<pre id="p-sim">Crie um simulador interativo em um único arquivo HTML (HTML, CSS e JavaScript juntos, sem bibliotecas externas e sem servidor), em português. Responda apenas com o código completo, num único bloco, de &lt;!DOCTYPE html&gt; até &lt;/html&gt;, sem usar Python e sem criar arquivos.
+
+TEMA: [curva de torque × velocidade do motor de indução, pelo circuito equivalente por fase]
+PARA QUEM: alunos de [Engenharia Elétrica], disciplina [Máquinas Elétricas].
+O QUE O ALUNO PODE MEXER: [tensão, frequência, número de polos, R1, X1, R2, X2 e Xm, com valores típicos de um motor de alguns kW]
+O QUE APARECE NA TELA: [a curva de torque em função do escorregamento e da velocidade, marcando o torque de partida, o torque máximo e o ponto de operação para uma carga escolhida; a corrente de estator]
+PERGUNTA QUE O SIMULADOR AJUDA A RESPONDER: [o que acontece com o torque máximo e com o torque de partida quando aumentamos a resistência do rotor?]
+EXTRAS: um botão "Reiniciar", as equações usadas em um texto curto, tema claro e escuro.</pre>
+    <p class="hint">Para conferir o resultado: no circuito equivalente, aumentar R2 não muda o torque máximo, só o desloca para escorregamentos maiores (e aumenta o torque de partida). Se o simulador mostrar o pico mudando de altura, peça a correção em português, explicando o que esperava.</p>
+  </div>
+
+  <h2 class="sec">IA fora da nuvem: Edge AI e TinyML</h2>
+  <p>Para quem quer colocar um modelo num microcontrolador ou num Raspberry Pi. Tudo aberto e gratuito.</p>
+  <div class="cards">
+    <a class="card" href="https://mlsysbook.ai/" target="_blank" rel="noopener"><span class="tag">Livro aberto · Harvard</span><h2>Machine Learning Systems</h2><p>Da teoria ao sistema embarcado, com laboratórios práticos em XIAO, Nicla e Raspberry Pi.</p></a>
+    <a class="card" href="https://mjrovai.github.io/UNIFEI-IESTI05-EDGE_AI/" target="_blank" rel="noopener"><span class="tag">Curso · UNIFEI</span><h2>IESTI05: Edge AI Engineering</h2><p>IA em Raspberry Pi, de visão computacional a modelos generativos.</p></a>
+    <a class="card" href="https://mjrovai.github.io/ARDUINO-UNO-Q/" target="_blank" rel="noopener"><span class="tag">Placa</span><h2>Arduino UNO Q</h2><p>Microcontrolador e Linux na mesma placa: de TinyML a um agente que roda sem internet.</p></a>
+    <a class="card" href="https://github.com/Mjrovai/motor-fault-bench" target="_blank" rel="noopener"><span class="tag">Código aberto</span><h2>Motor Fault Bench no GitHub</h2><p>Simulador, extrator de features, treino em PyTorch e a rede exportada em C para o microcontrolador.</p></a>
+  </div>
+
+  <h2 class="sec">Ideias para TCC, IC ou projeto de disciplina</h2>
+  <ul class="ideas">
+    <li><span class="hw">MCU</span><b>Falha em motor numa bancada real.</b> Portar o Motor Fault Bench para um ESP32 com acelerômetro e alicates de corrente, e medir quanto do modelo sobrevive ao motor de verdade.</li>
+    <li><span class="hw">MCU</span><b>Qualidade de energia.</b> Classificar afundamentos, harmônicas e transitórios no próprio medidor.</li>
+    <li><span class="hw">PC + MCU</span><b>Baterias.</b> Estimar o estado de saúde de células a partir de ciclos de carga.</li>
+    <li><span class="hw">PI</span><b>NILM no campus.</b> Descobrir que aparelhos estão ligados a partir de um único medidor.</li>
+    <li><span class="hw">PC</span><b>Solar no campus.</b> Prever a geração do dia seguinte com dados meteorológicos.</li>
+    <li><span class="hw">PI</span><b>Inspeção visual.</b> Detectar isolador trincado ou sujo com câmera e um modelo pequeno.</li>
+  </ul>
+  <p>MCU = microcontrolador (TinyML) · PI = Raspberry Pi ou similar (Edge AI) · PC = treino e análise no computador.</p>
+
+  <h2 class="sec" id="agentes">Do chat ao agente</h2>
+  <p>Um chat responde a uma pergunta. Um agente recebe um objetivo e trabalha até entregar: escreve o código, roda, lê o erro e corrige. Os chats que vocês já usam (ChatGPT, Gemini, Claude) estão ganhando modo agente, e o Claude Code e o Codex trabalham com os arquivos de uma pasta do seu computador. O Motor Fault Bench foi feito assim. Há também opções abertas; eu uso estas duas:</p>
+  <div class="cards">
+    <a class="card" href="https://www.deepseek.com/en/harness/" target="_blank" rel="noopener"><span class="tag">Aberto · DeepSeek</span><h2>DeepSeek Harness</h2><p>Aplicativo para o computador. Funciona com o modelo da DeepSeek, que é muito barato, e também com outros provedores.</p></a>
+    <a class="card" href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener"><span class="tag">Aberto · Nous Research</span><h2>Hermes</h2><p>Roda no seu computador, com um modelo pela internet ou com um modelo local, que não manda nada para a nuvem.</p></a>
+  </div>
+
+  <h2 class="sec">Três cuidados</h2>
+  <p><b>Dado confidencial não entra no chat:</b> projeto do estágio, dado de cliente, relatório interno; na dúvida, use um modelo local. <b>Conferir sempre:</b> norma, datasheet, simulação, bancada; a IA erra com confiança. <b>Declarar o uso:</b> no relatório e no TCC, como qualquer referência: que ferramenta, para quê e o que você mudou.</p>
+
+  <footer>Mais simuladores em <a href="https://mjrovai.github.io/simuladores-interativos/">mjrovai.github.io/simuladores-interativos</a>. Esta página e os slides foram gerados pelo Claude Opus 5.5 sob a direção de Marcelo Rovai. O Motor Fault Bench foi gerado pelo Claude Fable 5.1 e recalibrado contra os dados reais pelo Claude Opus 5.5, também sob a direção de Marcelo Rovai; o dataset MCC5-THU é de Chen et al., Data in Brief 65 (2026), CC BY 4.0. Contato: <a href="https://mjrovai.com">mjrovai.com</a>.</footer>
+</div>
+<script>
+document.querySelectorAll("button[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var t = document.getElementById(b.dataset.copy).textContent;
+    var ok = function () { b.textContent = "Copiado!"; setTimeout(function () { b.textContent = "Copiar"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () {});
+  });
+});
+</script>
+</body>
+</html>
