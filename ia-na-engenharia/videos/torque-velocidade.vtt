@@ -1,0 +1,78 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:09.321
+Curva torque × velocidade do motor de indução. Um simulador
+feito com IA, a partir de um pedido em seis campos.
+
+00:00:11.521 --> 00:00:15.098
+À esquerda ficam os ajustes; à direita, o
+resultado.
+
+00:00:15.148 --> 00:00:21.794
+Em cima, quatro números: o torque de partida, o torque
+máximo, o ponto de operação e a corrente.
+
+00:00:21.844 --> 00:00:26.119
+Embaixo, a curva de torque, em azul, e a
+corrente, em laranja.
+
+00:00:26.969 --> 00:00:40.396
+A curva começa na partida, com 52 N·m, sobe até o torque máximo, 123
+N·m, e cai a zero na velocidade síncrona, 1.800 rpm.
+
+00:00:40.446 --> 00:00:46.744
+O ponto verde é onde o motor encontra a carga:
+1.750 rpm.
+
+00:00:47.594 --> 00:00:54.857
+Agora, a pergunta do pedido: o que acontece com o torque
+máximo quando a resistência do rotor aumenta?
+
+00:00:54.907 --> 00:00:58.442
+Antes de mexer, guardo esta curva como
+referência.
+
+00:00:59.292 --> 00:01:02.200
+Subo R₂ de 0,45 para 1,5 Ω.
+
+00:01:02.250 --> 00:01:13.046
+O pico vai para a esquerda, para 64% de escorregamento,
+mas a altura não muda: continua em 123 N·m.
+
+00:01:13.096 --> 00:01:17.100
+E o torque de partida mais que dobra.
+
+00:01:17.950 --> 00:01:25.353
+É assim que funciona o rotor bobinado: com resistência externa,
+o motor parte com mais torque e menos corrente.
+
+00:01:25.403 --> 00:01:30.657
+Depois, a resistência sai e ele volta a
+trabalhar perto da velocidade síncrona.
+
+00:01:31.507 --> 00:01:32.579
+Agora, a carga.
+
+00:01:32.629 --> 00:01:37.593
+Se ela pedir mais que o torque máximo, o motor
+não sustenta e para.
+
+00:01:37.643 --> 00:01:41.260
+O simulador avisa: a proteção precisa
+desligá-lo.
+
+00:01:42.110 --> 00:01:47.393
+Por fim, o inversor. Com V/f constante, baixo
+a frequência para 30 Hz.
+
+00:01:47.443 --> 00:01:57.221
+A velocidade síncrona cai pela metade, e o torque máximo também diminui:
+em baixa frequência, a resistência do estator pesa mais.
+
+00:01:58.071 --> 00:02:00.109
+Quem confere a física é você.
+
+00:02:00.159 --> 00:02:05.221
+A IA escreveu o código; o circuito equivalente
+vem da aula de máquinas.
+
