@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in Electrical Engineering</title>
+<style>
+:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#1B2029;--muted:#5B6270;--line:#DDD6C8;--accent:#9A4F1F;--teal:#138D90}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161A21;--card:#1F242D;--ink:#F1EEE7;--muted:#9AA1AD;--line:#343B47;--accent:#E08A55;--teal:#4FC3C6}}
+:root[data-theme="dark"]{--bg:#161A21;--card:#1F242D;--ink:#F1EEE7;--muted:#9AA1AD;--line:#343B47;--accent:#E08A55;--teal:#4FC3C6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 16px 48px}
+h1,h2{font-family:Cambria,Georgia,serif;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+.sub{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--teal);font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:2px 0 6px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+.dl a{display:inline-block;padding:9px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
+.dl a:hover{background:var(--accent);color:var(--card)}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent)}
+a.card.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+a.card.big img{width:100%;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:700px){a.card.big{grid-template-columns:1fr}}
+a.card h2{font-size:24px;margin:6px 0}
+a.card p{margin:0;font-size:16px}
+.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+footer{margin-top:32px;font-size:14px;color:var(--muted)}
+footer a,p a{color:var(--accent)}
+h2.sec{font-size:30px;margin:44px 0 0}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.prompt pre{white-space:pre-wrap;word-wrap:break-word;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin:12px 0 0}
+.prompt .hint{font-size:15px;margin:12px 0 0}
+.prompt button{font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:6px 14px;cursor:pointer}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:20px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0}
+.vid video,.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+.vid figcaption{font-size:16px;margin-top:10px;color:var(--muted)}
+.vid figcaption b{color:var(--ink)}
+.vid figcaption a{color:var(--accent)}
+.vid .soon{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#1B2029,#2C3444);color:#F1EEE7;font-size:17px;line-height:1.55;padding:24px}
+.ideas{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.ideas li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:16px;color:var(--muted)}
+.ideas b{color:var(--ink)}
+.ideas .hw{float:right;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal);margin-left:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">UNIFEI · ISEE · Electrical Systems and Energy</div>
+  <h1>AI in Electrical Engineering</h1>
+  <div class="sub">from chat to chip</div>
+  <p>Materials for the talk given to electrical engineering students: how artificial intelligence works on the inside, how to use it well (and badly), what changes when it leaves the cloud and goes to a microcontroller, and a case study with an induction motor. The demos run in the browser, with no installation, including on a phone.</p>
+  <div class="dl"><a href="ia-in-electrical-engineering-slides.pdf" download>⬇ Talk slides (PDF, 5 MB)</a><a href="https://mjrovai.github.io/motor-fault-bench/demo/" target="_blank" rel="noopener">▶ Open the Motor Fault Bench</a></div>
+
+  <h2 class="sec">The talk in video</h2>
+  <figure class="vid"><div class="soon">The English narration is being prepared.<br>The full narrated talk — slides and demos from start to finish — will be posted here soon.</div><figcaption><b>AI in electrical engineering: from chat to chip</b> · the narrated slides, from start to finish. Video generated by Hermes with Qwen4-35B-A3B under the direction of Marcelo Rovai.</figcaption></figure>
+
+  <h2 class="sec">Demos</h2>
+  <div class="cards">
+    <a class="card big" href="https://mjrovai.github.io/motor-fault-bench/demo/" target="_blank" rel="noopener"><img src="motor-fault-bench.png" alt="Motor Fault Bench screen: the bench layout drawing with the motor, the inverter, the sensors and the brake, next to the fault, speed and load controls" loading="lazy"><span><span class="tag">Case study · electrical machines</span><h2>Motor Fault Bench</h2><p>A three-phase induction motor with 24 fault conditions. Choose the fault, change speed and load, listen to the accelerometer, and watch a neural network make the diagnosis window by window. The signals are synthetic, calibrated against real recordings from the MCC5-THU dataset.</p></span></a>
+    <a class="card" href="../ia-na-engenharia/torque-velocidade-en.html"><span class="tag">Electrical machines · made with AI</span><h2>Torque × Speed Curve</h2><p>The induction motor through the equivalent circuit: play with R₂′, voltage, frequency, and load, and see the starting torque, maximum torque, operating point, and current. It is the result of running the simulator prompt below.</p></a>
+    <a class="card" href="../ai-for-teachers/teach-the-machine.html"><span class="tag">What machine learning is</span><h2>Teach the Machine</h2><p>The machine learns from examples and gets it wrong exactly where the data did not reach. Data bias in practice.</p></a>
+    <a class="card" href="../ai-for-teachers/next-word.html"><span class="tag">What an LLM is</span><h2>Next Word</h2><p>A "mini-ChatGPT" that predicts the next word. Paste a chapter of Electrical Machines and train it again.</p></a>
+    <a class="card" href="../apps/transformer-lab/"><span class="tag">To go deeper</span><h2>Transformer Lab</h2><p>A 198-thousand-parameter GPT trained from scratch: open the attention heads and see the next-token distribution.</p></a>
+    <a class="card" href="../apps/deep-learning/"><span class="tag">To go deeper</span><h2>Deep Learning</h2><p>Neuron, activation functions, and backpropagation, with live XOR training and the decision boundary drawn on the plane.</p></a>
+    <a class="card" href="../apps/lissajous/"><span class="tag">Signals</span><h2>Oscilloscope</h2><p>X-Y mode with phosphor: two frequencies, phase, and trace persistence, to understand Lissajous figures.</p></a>
+  </div>
+
+  <h2 class="sec">Videos</h2>
+  <p>A narrated tour of each demo. In the short videos, captions are optional: turn them on in the video menu (CC).</p>
+  <div class="videos">
+    <figure class="vid"><iframe src="https://www.youtube-nocookie.com/embed/jorHDUbYk0g" title="Motor Fault Bench: English tour" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><figcaption><b>Motor Fault Bench</b> · about 3.5 min · <a href="https://youtu.be/2vUh7pQFEc8" target="_blank" rel="noopener">Portuguese version</a></figcaption></figure>
+    <figure class="vid"><video controls preload="none" playsinline poster="../ia-na-engenharia/videos/torque-velocidade-en.jpg"><source src="../ia-na-engenharia/videos/torque-velocidade-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" src="../ia-na-engenharia/videos/torque-velocidade-en.vtt"></video><figcaption><b>Torque × Speed Curve</b> · 1 min 25 s · <a href="../ia-na-engenharia/torque-velocidade-en.html">open the simulator</a></figcaption></figure>
+    <figure class="vid"><video controls preload="none" playsinline poster="../ai-for-teachers/videos/teach-the-machine.jpg"><source src="../ai-for-teachers/videos/teach-the-machine.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" src="../ai-for-teachers/videos/teach-the-machine.vtt"></video><figcaption><b>Teach the Machine</b> · 3 min · <a href="../ai-for-teachers/teach-the-machine.html">open the simulator</a></figcaption></figure>
+    <figure class="vid"><video controls preload="none" playsinline poster="../ai-for-teachers/videos/next-word.jpg"><source src="../ai-for-teachers/videos/next-word.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" src="../ai-for-teachers/videos/next-word.vtt"></video><figcaption><b>Next Word</b> · 2 min 6 s · <a href="../ai-for-teachers/next-word.html">open the simulator</a></figcaption></figure>
+  </div>
+
+  <h2 class="sec">Prompts to copy</h2>
+  <p>They work in ChatGPT, Gemini, DeepSeek, or Claude, including the free versions. Change what is inside the brackets.</p>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">A reviewer that shows the work</span><button type="button" data-copy="p-rev">Copy</button></div>
+<pre id="p-rev">You are a review engineer. [Three-phase induction motor, 2.2 kW, 380 V, 60 Hz, 4 poles, nominal slip of 4%.]
+
+[Calculate the nominal speed and torque.] Before calculating, list the assumptions. Use SI units throughout and show the derivation.
+
+At the end, propose an independent check of the result. If you are not sure of any value, say that you do not know.</pre>
+    <p class="hint">Always give the numbers from your own case: without them, the AI fills in with a "typical" case and does not warn you. To check this example: the synchronous speed is 1800 rpm, the rotor speed comes out around 1728 rpm, and the nominal torque, power divided by angular speed, gives about 12 N·m.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">A tutor that asks instead of answering</span><button type="button" data-copy="p-tutor">Copy</button></div>
+<pre id="p-tutor">You are my tutor for [Electric Circuits II]. Never give me the final answer, even if I ask. Ask one question at a time to help me reach the answer on my own. If I get it wrong, do not correct me directly: ask something that makes me notice the error. When I get it right, ask me to explain in my own words why it is correct.</pre>
+    <p class="hint">Paste it at the beginning of the conversation, then send the exercise statement.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">Find my error</span><button type="button" data-copy="p-erro">Copy</button></div>
+<pre id="p-erro">I solved the exercise below and got [answer]. Do not give me the solution. Just say whether the result is correct and, if it is not, at which step the first error is and what question I should ask myself to find it.
+
+[Problem statement]
+[My solution, step by step]</pre>
+    <p class="hint">Solve it first, on your own. The AI becomes a checker, not an answer key.</p>
+  </div>
+
+  <div class="prompt">
+    <div class="phead"><span class="tag">A simulator for your course</span><button type="button" data-copy="p-sim">Copy</button></div>
+<pre id="p-sim">Create an interactive simulator in a single HTML file (HTML, CSS, and JavaScript together, no external libraries and no server), in English. Reply with only the complete code, in a single block, from &lt;!DOCTYPE html&gt; to &lt;/html&gt;, without using Python and without creating files.
+
+TOPIC: [induction motor torque × speed curve, using the per-phase equivalent circuit]
+FOR WHOM: [Electrical Engineering] students, in the [Electrical Machines] course.
+WHAT THE STUDENT CAN CHANGE: [voltage, frequency, number of poles, R1, X1, R2, X2, and Xm, with typical values for a motor of a few kW]
+WHAT APPEARS ON SCREEN: [the torque curve as a function of slip and speed, marking the starting torque, the maximum torque, and the operating point for a chosen load; the stator current]
+QUESTION THE SIMULATOR HELPS ANSWER: [what happens to the maximum torque and the starting torque when we increase the rotor resistance?]
+EXTRAS: a "Reset" button, the equations used in a short text, light and dark theme. Put the controls on the left and the result (curves, values) on the right.</pre>
+    <p class="hint">To check the result: in the equivalent circuit, increasing R2 does not change the maximum torque, it only shifts it to larger slips (and it increases the starting torque). If the simulator shows the peak changing height, ask for the correction in English, explaining what you expected. Compare with <a href="../ia-na-engenharia/torque-velocidade-en.html">the finished version</a>.</p>
+  </div>
+
+  <h2 class="sec">AI outside the cloud: Edge AI and TinyML</h2>
+  <p>For anyone who wants to put a model on a microcontroller or on a Raspberry Pi. All open and free.</p>
+  <div class="cards">
+    <a class="card" href="https://mlsysbook.ai/" target="_blank" rel="noopener"><span class="tag">Open book · Harvard</span><h2>Machine Learning Systems</h2><p>From theory to the embedded system, with hands-on labs on XIAO, Nicla, and Raspberry Pi.</p></a>
+    <a class="card" href="https://mjrovai.github.io/UNIFEI-IESTI05-EDGE_AI/" target="_blank" rel="noopener"><span class="tag">Course · UNIFEI</span><h2>IESTI05: Edge AI Engineering</h2><p>AI on Raspberry Pi, from computer vision to generative models.</p></a>
+    <a class="card" href="https://mjrovai.github.io/ARDUINO-UNO-Q/" target="_blank" rel="noopener"><span class="tag">Board</span><h2>Arduino UNO Q</h2><p>Microcontroller and Linux on the same board: from TinyML to an agent that runs without the internet.</p></a>
+    <a class="card" href="https://github.com/Mjrovai/motor-fault-bench" target="_blank" rel="noopener"><span class="tag">Open source</span><h2>Motor Fault Bench on GitHub</h2><p>Simulator, feature extractor, PyTorch training, and the network exported to C for the microcontroller.</p></a>
+  </div>
+
+  <h2 class="sec">Ideas for a thesis, research internship, or course project</h2>
+  <ul class="ideas">
+    <li><span class="hw">MCU</span><b>Motor fault on a real bench.</b> Port the Motor Fault Bench to an ESP32 with an accelerometer and current clamps, and measure how much of the model survives on the real motor.</li>
+    <li><span class="hw">MCU</span><b>Power quality.</b> Classify sags, harmonics, and transients right in the meter.</li>
+    <li><span class="hw">PC + MCU</span><b>Batteries.</b> Estimate the state of health of cells from charge cycles.</li>
+    <li><span class="hw">PI</span><b>NILM on campus.</b> Discover which appliances are on from a single meter.</li>
+    <li><span class="hw">PC</span><b>Campus solar.</b> Forecast the next day's generation from weather data.</li>
+    <li><span class="hw">PI</span><b>Visual inspection.</b> Detect a cracked or dirty insulator with a camera and a small model.</li>
+  </ul>
+  <p>MCU = microcontroller (TinyML) · PI = Raspberry Pi or similar (Edge AI) · PC = training and analysis on the computer.</p>
+
+  <h2 class="sec" id="agentes">From chat to agent</h2>
+  <p>A chat answers a question. An agent receives a goal and works until it delivers: it writes the code, runs it, reads the error, and fixes it. The chats you already use (ChatGPT, Gemini, Claude) are gaining an agent mode, and Claude Code and Codex work with the files in a folder on your computer. The Motor Fault Bench was made that way. There are open options too; I use these two:</p>
+  <div class="cards">
+    <a class="card" href="https://www.deepseek.com/en/harness/" target="_blank" rel="noopener"><span class="tag">Open · DeepSeek</span><h2>DeepSeek Harness</h2><p>An app for the computer. Works with the DeepSeek model, which is very cheap, and with other providers too.</p></a>
+    <a class="card" href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener"><span class="tag">Open · Nous Research</span><h2>Hermes</h2><p>Runs on your computer, with a model over the internet or with a local model, which sends nothing to the cloud.</p></a>
+  </div>
+
+  <h2 class="sec">Three cautions</h2>
+  <p><b>Confidential data does not go into the chat:</b> internship project, client data, internal report; if in doubt, use a local model. <b>Always verify:</b> standard, datasheet, simulation, bench; the AI errs with confidence. <b>Declare the use:</b> in the report and thesis, like any reference: which tool, for what, and what you changed.</p>
+
+  <footer>More simulators at <a href="https://mjrovai.github.io/simuladores-interativos/">mjrovai.github.io/simuladores-interativos</a>. This page and the slides were generated by Claude Opus 5.5 under the direction of Marcelo Rovai. The Motor Fault Bench was generated by Claude Fable 5.1 and recalibrated against the real data by Claude Opus 5.5, also under the direction of Marcelo Rovai; the MCC5-THU dataset is from Chen et al., Data in Brief 65 (2026), CC BY 4.0. Contact: <a href="https://mjrovai.com">mjrovai.com</a>.</footer>
+</div>
+<script>
+document.querySelectorAll("button[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var t = document.getElementById(b.dataset.copy).textContent;
+    var ok = function () { b.textContent = "Copied!"; setTimeout(function () { b.textContent = "Copy"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () {});
+  });
+});
+</script>
+</body>
+</html>

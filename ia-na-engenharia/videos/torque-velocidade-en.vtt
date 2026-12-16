@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00.900 --> 00:06.410
+Induction motor. The torque–speed curve, and
+what each parameter does to it.
+
+00:08.610 --> 00:14.601
+This is an induction motor. This curve is its
+personality: torque versus speed.
+
+00:14.651 --> 00:18.272
+At start it gives about fifty-two
+newton-meters.
+
+00:19.122 --> 00:24.111
+The peak is the maximum torque. It is 123
+newton-meters.
+
+00:24.161 --> 00:30.498
+The motor settles at seventeen-fifty rpm, just
+below synchronous speed.
+
+00:31.348 --> 00:36.402
+The gap between synchronous speed and the
+actual speed is called slip.
+
+00:36.452 --> 00:39.026
+Here it is only about three percent.
+
+00:39.876 --> 00:43.162
+Now the star of the show: rotor resistance.
+
+00:43.212 --> 00:48.206
+First, save this curve as the reference. Then
+double R two prime.
+
+00:49.056 --> 00:51.663
+Look: maximum torque did not change.
+
+00:51.713 --> 00:56.461
+But starting torque went up, and the peak
+moved to a higher slip.
+
+00:56.511 --> 00:59.045
+That is how you get a strong start.
+
+00:59.895 --> 01:04.347
+One catch: starting draws about six times the
+running current.
+
+01:04.397 --> 01:08.268
+That is why large motors do not start at full
+voltage.
+
+01:09.118 --> 01:14.312
+Switch the load to a fan and the torque grows
+with the square of speed.
+
+01:14.362 --> 01:18.965
+Everything recalculates instantly. This is the
+induction motor.
